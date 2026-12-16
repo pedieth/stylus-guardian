@@ -87,6 +87,9 @@ td a{color:var(--accent);text-decoration:none} td a:hover{text-decoration:underl
 section{margin-top:36px;color:var(--muted)} section h2{color:var(--text);margin-top:28px}
 footer{margin-top:48px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--border);padding-top:18px}
 [hidden]{display:none}
+[data-alert]{padding:0 8px 6px 0;border:0;background:none;color:var(--accent);font:inherit;font-size:.93rem;cursor:pointer}
+[data-alert]:hover{text-decoration:underline}
+[data-alert]:focus{outline:2px solid var(--accent);outline-offset:2px}
 .keepalive-btn{padding:8px 15px;border-radius:999px;border:0;background:var(--ok);color:var(--on-ok);font-weight:700;font-size:.88rem;cursor:pointer;white-space:nowrap}
 .keepalive-btn:focus{outline:2px solid var(--accent);outline-offset:2px}
 .keepalive-btn[disabled]{opacity:.55;cursor:wait}
@@ -202,8 +205,23 @@ const ARBWASM='0x0000000000000000000000000000000000000071';
 const CHAINS={'Arbitrum One':{chainId:'0xa4b1',rpc:'https://arb1.arbitrum.io/rpc'},'Arbitrum Nova':{chainId:'0xa4ba',rpc:'https://nova.arbitrum.io/rpc'}};
 function castCheck(p){const rpc=(CHAINS[p.chain]||CHAINS['Arbitrum One']).rpc;return 'cast call '+ARBWASM+' "programTimeLeft(address)(uint64)" '+p.program+' --rpc-url '+rpc}
 function castKeepalive(p){const rpc=(CHAINS[p.chain]||CHAINS['Arbitrum One']).rpc;return 'cast send '+ARBWASM+' "codehashKeepalive(bytes32)" '+p.codeHash+' --value '+(p.dataFeeWei||'0')+' --rpc-url '+rpc}
+function icsStamp(date){return date.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z')}
+function calendarFile(p){
+ const expiry=new Date(p.expiresAt),warn=new Date(expiry.getTime()-30*86400000),now=new Date();
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stylus Guardian//EN','BEGIN:VEVENT','UID:'+p.program+'-warn@stylus-guardian','DTSTAMP:'+icsStamp(now),'DTSTART:'+icsStamp(warn),'SUMMARY:Stylus program '+p.program+' expires in 30 days','DESCRIPTION:Call codehashKeepalive on the ArbWasm precompile before expiry. Dates are UTC.','END:VEVENT','BEGIN:VEVENT','UID:'+p.program+'-expiry@stylus-guardian','DTSTAMP:'+icsStamp(now),'DTSTART:'+icsStamp(expiry),'SUMMARY:Stylus program '+p.program+' expires','DESCRIPTION:An expired Stylus program stops executing. Dates are UTC.','END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function rssFile(p){
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n<title>Stylus Guardian alerts for '+p.program+'</title>\n<link>https://pedieth.github.io/stylus-guardian/public/</link>\n<description>Expiry alerts for one Arbitrum Stylus program. No account needed.</description>\n<item><title>Program '+p.program+' status '+p.status+', expires '+new Date(p.expiresAt).toUTCString()+'</title>\n<guid>'+p.program+'-'+p.expiresAt+'</guid>\n<pubDate>'+new Date().toUTCString()+'</pubDate>\n<description>Chain '+(p.chain||'Arbitrum One')+', version '+p.version+', events in last 30 days '+(p.events30d??0)+'. Call codehashKeepalive before expiry.</description></item>\n</channel></rss>';
+}
+function downloadAlert(p,kind){
+ const text=kind==='ics'?calendarFile(p):rssFile(p);
+ const blob=new Blob([text],{type:kind==='ics'?'text/calendar':'application/rss+xml'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=p.program+'.'+kind;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function actionCell(p){
- const alerts=p.expiresAt?'<a href="alerts/'+p.program+'.ics">Calendar</a> <a href="alerts/'+p.program+'.rss">RSS</a><br>':'';
+ const alerts=p.expiresAt?'<button type="button" data-alert="ics" data-program="'+p.program+'">Calendar</button> <button type="button" data-alert="rss" data-program="'+p.program+'">RSS</button><br>':'';
  const canKeepalive=['active','warning','critical'].includes(p.status);
  const button=canKeepalive?'<button type="button" class="keepalive-btn" data-keepalive="'+p.program+'">Keepalive</button>':'<span class="pill needs-upgrade">off, keepalive cannot help</span>';
  const cast='<details><summary>Verify with cast</summary><code class="cast">'+castCheck(p)+'</code>'+(canKeepalive?'<code class="cast">'+castKeepalive(p)+'</code>':'')+'</details>';
@@ -261,6 +279,8 @@ async function keepalive(programAddress,button){
  }finally{button.disabled=false}
 }
 document.addEventListener('click',e=>{
+ const alertButton=e.target.closest('[data-alert]');
+ if(alertButton){const p=programs.find(x=>x.program===alertButton.getAttribute('data-program'));if(p)downloadAlert(p,alertButton.getAttribute('data-alert'));return}
  const button=e.target.closest('[data-keepalive]');
  if(button)keepalive(button.getAttribute('data-keepalive'),button);
 });
