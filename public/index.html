@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stylus Guardian - Arbitrum Stylus expiry watch</title>
+<meta name="description" content="Public watch list for Arbitrum Stylus programs: activation, expiry countdown and keepalive status, read live from the ArbWasm precompile.">
+<style>
+:root{--bg:#0b1220;--card:#121c30;--text:#e8eef7;--muted:#b8c7dd;--accent:#7ab8ff;--ok:#2ecc71;--warn:#ffc266;--crit:#ff8a7a;--border:#22314d}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:2rem;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 24px;line-height:1.5}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;min-width:140px}
+.stat b{display:block;font-size:1.4rem}
+.stat span{color:var(--muted);font-size:.85rem}
+label{display:block;margin-bottom:8px;color:var(--muted)}
+input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:1rem;margin-bottom:20px}
+input:focus{outline:2px solid var(--accent);outline-offset:2px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);font-size:.95rem}
+th{color:var(--muted);font-weight:600}
+td a{color:var(--accent);text-decoration:none}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;word-break:break-all}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;border:1px solid var(--border)}
+.active{color:var(--ok)} .warning{color:var(--warn)} .critical,.expired{color:var(--crit)}
+section{margin-top:36px;line-height:1.6;color:var(--muted)}
+section h2{color:var(--text)}
+footer{margin-top:48px;color:var(--muted);font-size:.85rem}
+@media(max-width:640px){th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Stylus Guardian</h1>
+<p class="sub">Public expiry watch for Arbitrum Stylus programs. New activations are paused since 2 October 2026, and activated programs expire after 365 days unless kept alive. This page lists every program found on Arbitrum One with its live countdown, read from the ArbWasm precompile.</p>
+<div class="stats" id="stats" aria-live="polite"></div>
+<label for="search">Search by program address</label>
+<input id="search" type="search" placeholder="0x..." autocomplete="off">
+<table>
+<thead><tr><th>Program</th><th>Status</th><th>Version</th><th>Expires</th><th>Time left</th></tr></thead>
+<tbody id="rows"><tr><td colspan="5">Loading live data...</td></tr></tbody>
+</table>
+<section>
+<h2>Keepalive</h2>
+<p>A program can be kept alive once it is at least 31 days old by calling codehashKeepalive on the ArbWasm precompile at 0x0000000000000000000000000000000000000071 with the data fee. Anyone can pay the fee, not only the deployer. Watch programTimeLeft and extend before expiry, because an expired program stops executing.</p>
+<h2>Activation gate</h2>
+<p>When permissioned activation reopens, new programs will need auditor review before the Foundation multisig permits activation. Screening here means checking known WASM denial of service patterns only. It is never a claim that a program is safe.</p>
+</section>
+<footer id="foot"></footer>
+</main>
+<script>
+const rows=document.getElementById('rows'),stats=document.getElementById('stats'),foot=document.getElementById('foot'),search=document.getElementById('search');
+let programs=[];
+function fmtLeft(s){if(s===null)return 'unknown';if(s<=0)return 'expired';const d=Math.floor(s/86400);return d>=1?d+' days':Math.floor(s/3600)+' hours'}
+function render(list){
+ rows.innerHTML=list.length?list.map(p=>'<tr><td class="mono"><a href="https://arbiscan.io/address/'+p.program+'">'+p.program+'</a></td><td><span class="pill '+p.status+'">'+p.status+'</span></td><td>'+p.version+'</td><td>'+(p.expiresAt?p.expiresAt.slice(0,10):'unknown')+'</td><td>'+fmtLeft(p.timeLeftSeconds)+'</td></tr>').join(''):'<tr><td colspan="5">No program matches.</td></tr>';
+}
+fetch('data.json').then(r=>r.json()).then(d=>{
+ programs=d.programs;
+ const crit=programs.filter(p=>p.status==='critical'||p.status==='expired').length;
+ stats.innerHTML=[['Programs tracked',programs.length],['Activations seen',d.activationCount],['Expiring within 30 days',crit],['Needs upgrade',programs.filter(p=>p.status==='needs upgrade').length],['Stylus version',d.stylusVersion]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+ foot.textContent='Data generated '+d.generatedAt+' at Arbitrum One block '+d.latestBlock+'. Expiry window '+d.expiryDays+' days, keepalive age '+d.keepaliveDays+' days.';
+ render(programs);
+}).catch(()=>{rows.innerHTML='<tr><td colspan="5">Live data could not be loaded.</td></tr>'});
+search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();render(programs.filter(p=>p.program.includes(q)))});
+</script>
+</body>
+</html>
