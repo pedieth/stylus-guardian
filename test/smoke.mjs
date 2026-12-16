@@ -85,8 +85,53 @@ await page.click("#view-programs");
 const castText = await page.locator("#rows").textContent();
 if (!castText.includes("cast call 0x0000000000000000000000000000000000000071")) throw new Error("cast check command missing");
 // Wallet mock: simulation reverts InsufficientValue with the fee, then the
-// button must send codehashKeepalive with fee plus 20 percent buffer.
-await page.evaluate(() => {
+// button must estimate gas and send codehashKeepalive with fee plus 20
+// percent buffer. Wallets nest revert data differently, so cover all three
+// shapes: e.data, e.data.data (MetaMask), and e.error.data.
+const revertHex = "0x09781ab7" + "0".repeat(64) + (90000000000000n).toString(16).padStart(64, "0");
+for (const shape of ["data", "data.data", "error.data"]) {
+  await page.evaluate(({ shape, revertHex }) => {
+    window.__walletCalls = [];
+    window.ethereum = {
+      request: async ({ method, params }) => {
+        window.__walletCalls.push({ method, params });
+        if (method === "eth_requestAccounts") return ["0x9999999999999999999999999999999999999999"];
+        if (method === "wallet_switchEthereumChain") return null;
+        if (method === "eth_call") {
+          const err = new Error("execution reverted");
+          if (shape === "data") err.data = revertHex;
+          else if (shape === "data.data") err.data = { code: 3, message: "execution reverted", data: revertHex };
+          else err.error = { code: 3, message: "execution reverted", data: revertHex };
+          throw err;
+        }
+        if (method === "eth_estimateGas") return "0x186a0";
+        if (method === "eth_sendTransaction") return "0x" + "ab".repeat(32);
+        throw new Error("unexpected method " + method);
+      },
+    };
+    document.getElementById("wallet-status").textContent = "";
+  }, { shape, revertHex });
+  await page.click("[data-keepalive='0x1111111111111111111111111111111111111111']");
+  await page.waitForFunction(() => document.getElementById("wallet-status").textContent.includes("Keepalive transaction sent"));
+  const walletCalls = await page.evaluate(() => window.__walletCalls);
+  const estimate = walletCalls.find((c) => c.method === "eth_estimateGas");
+  if (!estimate) throw new Error(`eth_estimateGas not called before send (${shape})`);
+  const send = walletCalls.find((c) => c.method === "eth_sendTransaction");
+  if (!send) throw new Error(`keepalive transaction not sent (${shape})`);
+  if (walletCalls.indexOf(estimate) > walletCalls.indexOf(send)) throw new Error(`estimateGas must run before send (${shape})`);
+  const tx = send.params[0];
+  if (tx.to !== "0x0000000000000000000000000000000000000071") throw new Error("keepalive to wrong address: " + tx.to);
+  if (!tx.data.startsWith("0xc689bad5")) throw new Error("keepalive selector wrong: " + tx.data);
+  if (!tx.data.endsWith("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")) throw new Error("keepalive codehash wrong: " + tx.data);
+  const expectedValue = 90000000000000n + 90000000000000n / 5n;
+  if (BigInt(tx.value) !== expectedValue) throw new Error(`keepalive value wrong (${shape}): ` + tx.value);
+  if (BigInt(estimate.params[0].value) !== expectedValue) throw new Error(`estimateGas value wrong (${shape})`);
+  if (tx.gas !== "0x186a0") throw new Error(`estimated gas not passed to send (${shape}): ` + tx.gas);
+  const switched = walletCalls.find((c) => c.method === "wallet_switchEthereumChain");
+  if (!switched || switched.params[0].chainId !== "0xa4b1") throw new Error("chain switch missing or wrong");
+}
+// Estimate failure must stop the send so no gas is wasted.
+await page.evaluate(({ revertHex }) => {
   window.__walletCalls = [];
   window.ethereum = {
     request: async ({ method, params }) => {
@@ -95,27 +140,20 @@ await page.evaluate(() => {
       if (method === "wallet_switchEthereumChain") return null;
       if (method === "eth_call") {
         const err = new Error("execution reverted");
-        err.data = "0x09781ab7" + "0".repeat(64) + (90000000000000n).toString(16).padStart(64, "0");
+        err.data = { data: revertHex };
         throw err;
       }
+      if (method === "eth_estimateGas") throw new Error("execution reverted");
       if (method === "eth_sendTransaction") return "0x" + "ab".repeat(32);
       throw new Error("unexpected method " + method);
     },
   };
-});
+  document.getElementById("wallet-status").textContent = "";
+}, { revertHex });
 await page.click("[data-keepalive='0x1111111111111111111111111111111111111111']");
-await page.waitForFunction(() => document.getElementById("wallet-status").textContent.includes("Keepalive transaction sent"));
-const walletCalls = await page.evaluate(() => window.__walletCalls);
-const send = walletCalls.find((c) => c.method === "eth_sendTransaction");
-if (!send) throw new Error("keepalive transaction not sent");
-const tx = send.params[0];
-if (tx.to !== "0x0000000000000000000000000000000000000071") throw new Error("keepalive to wrong address: " + tx.to);
-if (!tx.data.startsWith("0xc689bad5")) throw new Error("keepalive selector wrong: " + tx.data);
-if (!tx.data.endsWith("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")) throw new Error("keepalive codehash wrong: " + tx.data);
-const expectedValue = 90000000000000n + 90000000000000n / 5n;
-if (BigInt(tx.value) !== expectedValue) throw new Error("keepalive value wrong: " + tx.value);
-const switched = walletCalls.find((c) => c.method === "wallet_switchEthereumChain");
-if (!switched || switched.params[0].chainId !== "0xa4b1") throw new Error("chain switch missing or wrong");
+await page.waitForFunction(() => document.getElementById("wallet-status").textContent.includes("no gas was spent"));
+const failCalls = await page.evaluate(() => window.__walletCalls);
+if (failCalls.some((c) => c.method === "eth_sendTransaction")) throw new Error("transaction sent despite estimateGas failure");
 await page.addScriptTag({ content: axe });
 const violations = await page.evaluate(async () => (await window.axe.run()).violations.map((v) => v.id));
 await browser.close(); server.close();
