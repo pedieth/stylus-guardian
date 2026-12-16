@@ -58,7 +58,7 @@ section a{color:var(--accent)}
 .stat.on .icon{background:rgba(52,211,153,.13);color:var(--ok)}
 .stat.warn .icon{background:rgba(251,191,36,.13);color:var(--warn)}
 .stat b{display:block;font-size:1.6rem;line-height:1;letter-spacing:-.02em;margin-bottom:3px}
-.stat.off b{color:var(--crit)} .stat.on b{color:var(--ok)}
+.stat.off b{color:var(--crit)} .stat.on b{color:var(--ok)} .stat.warn b{color:var(--warn)} .stat.total b{color:var(--accent)}
 .stat span{color:var(--muted);font-size:.8rem;line-height:1.35;display:block}
 .strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
 .chip{border:1px solid var(--border);border-radius:999px;padding:7px 13px;color:var(--muted);font-size:.86rem;background:var(--chip)}
@@ -297,7 +297,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  const daysToEarliest=earliest?Math.max(0,Math.round((new Date(earliest)-Date.now())/86400000)):null;
  const ICONS={'layers': '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>', 'power': '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>', 'activity': '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>', 'clock': '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'};
  stats.innerHTML=[
-  ['','layers',programs.length,'Programs tracked'],
+  ['total','layers',programs.length,'Programs tracked'],
   ['off','power',needsUpgrade.length,'Needs upgrade, off now'],
   ['on','activity',active.length,'Active'],
   ['warn','clock',extensions,'Lifetime extensions ever']
