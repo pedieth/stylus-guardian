@@ -12,10 +12,14 @@ const fixture = {
   activeCount: 2, activeUniqueCodehashCount: 1,
   needsUpgradeCount: 1, needsUpgradeUniqueCodehashCount: 1,
   earliestActiveExpiry: "2027-08-20T18:59:55.000Z",
+  ethPriceUsd: 1400,
+  versionRisk: { currentVersion: 3, nextVersion: 4, activeAtRisk: 2 },
+  keepaliveCost: { medianDataFeeEth: 0.00009, ethPriceUsd: 1400, medianCostUsd: 0.126, medianCostCents: 12.6 },
+  chains: [{ id: "one" }, { id: "nova" }],
   programs: [
-    { program: "0x1111111111111111111111111111111111111111", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 21390545, expiresAt: "2027-08-20T18:59:55.000Z", status: "active" },
-    { program: "0x3333333333333333333333333333333333333333", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 22000000, expiresAt: "2027-08-27T00:00:00.000Z", status: "active" },
-    { program: "0x2222222222222222222222222222222222222222", codeHash: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", version: 2, timeLeftSeconds: null, expiresAt: null, status: "needs upgrade" },
+    { program: "0x1111111111111111111111111111111111111111", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 21390545, expiresAt: "2027-08-20T18:59:55.000Z", status: "active", chain: "Arbitrum One", events30d: 50, balanceEth: 1.5, verifiedName: "BusyProgram", dataFeeWei: "90000000000000" },
+    { program: "0x3333333333333333333333333333333333333333", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 22000000, expiresAt: "2027-08-27T00:00:00.000Z", status: "active", chain: "Arbitrum Nova", events30d: 2, balanceEth: 0, verifiedName: null, dataFeeWei: "80000000000000" },
+    { program: "0x2222222222222222222222222222222222222222", codeHash: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", version: 2, timeLeftSeconds: null, expiresAt: null, status: "needs upgrade", chain: "Arbitrum One", events30d: 0, balanceEth: 0, verifiedName: null, dataFeeWei: "70000000000000" },
   ],
 };
 
@@ -46,6 +50,17 @@ for (const phrase of [
   "Unique codehashes",
   "All dates are shown in UTC",
   "20 Aug 2027",
+  "Biggest risk: the next Stylus version",
+  "all 2 active programs become needs upgrade overnight",
+  "Keepalive costs about 12.6 cents",
+  "Last updated",
+  "Alerts without an account",
+  "BusyProgram",
+  "Arbitrum Nova",
+  "Keepalive",
+  "Verify with cast",
+  "off, keepalive cannot help",
+  "Do not trust this dashboard blindly",
 ]) {
   if (!bodyText.includes(phrase)) throw new Error(`missing dashboard text: ${phrase}`);
 }
@@ -63,9 +78,46 @@ const groupRows = await page.locator("#group-rows tr").count();
 if (groupRows !== 2) throw new Error(`expected 2 codehash groups, got ${groupRows}`);
 const groupText = await page.locator("#group-table").innerText();
 if (!groupText.includes("0xaaaaaaaa...aaaaaa")) throw new Error("group codehash not rendered");
+await page.click("#view-usage");
+await page.waitForFunction(() => document.querySelector("#rows tr td").textContent.includes("1111"));
 await page.click("#view-programs");
+// Cast command is rendered per row and names the exact check.
+const castText = await page.locator("#rows").textContent();
+if (!castText.includes("cast call 0x0000000000000000000000000000000000000071")) throw new Error("cast check command missing");
+// Wallet mock: simulation reverts InsufficientValue with the fee, then the
+// button must send codehashKeepalive with fee plus 20 percent buffer.
+await page.evaluate(() => {
+  window.__walletCalls = [];
+  window.ethereum = {
+    request: async ({ method, params }) => {
+      window.__walletCalls.push({ method, params });
+      if (method === "eth_requestAccounts") return ["0x9999999999999999999999999999999999999999"];
+      if (method === "wallet_switchEthereumChain") return null;
+      if (method === "eth_call") {
+        const err = new Error("execution reverted");
+        err.data = "0x09781ab7" + "0".repeat(64) + (90000000000000n).toString(16).padStart(64, "0");
+        throw err;
+      }
+      if (method === "eth_sendTransaction") return "0x" + "ab".repeat(32);
+      throw new Error("unexpected method " + method);
+    },
+  };
+});
+await page.click("[data-keepalive='0x1111111111111111111111111111111111111111']");
+await page.waitForFunction(() => document.getElementById("wallet-status").textContent.includes("Keepalive transaction sent"));
+const walletCalls = await page.evaluate(() => window.__walletCalls);
+const send = walletCalls.find((c) => c.method === "eth_sendTransaction");
+if (!send) throw new Error("keepalive transaction not sent");
+const tx = send.params[0];
+if (tx.to !== "0x0000000000000000000000000000000000000071") throw new Error("keepalive to wrong address: " + tx.to);
+if (!tx.data.startsWith("0xc689bad5")) throw new Error("keepalive selector wrong: " + tx.data);
+if (!tx.data.endsWith("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")) throw new Error("keepalive codehash wrong: " + tx.data);
+const expectedValue = 90000000000000n + 90000000000000n / 5n;
+if (BigInt(tx.value) !== expectedValue) throw new Error("keepalive value wrong: " + tx.value);
+const switched = walletCalls.find((c) => c.method === "wallet_switchEthereumChain");
+if (!switched || switched.params[0].chainId !== "0xa4b1") throw new Error("chain switch missing or wrong");
 await page.addScriptTag({ content: axe });
 const violations = await page.evaluate(async () => (await window.axe.run()).violations.map((v) => v.id));
 await browser.close(); server.close();
 if (violations.length) throw new Error("axe violations: " + violations.join(", "));
-console.log("smoke ok: 3 rows, search by address and codehash, 2 codehash groups, upgrade copy, UTC dates, axe clean");
+console.log("smoke ok: 3 rows, usage rank, risk banner, cost cents, alerts, Nova, search, groups, UTC, keepalive wallet flow, cast commands, axe clean");

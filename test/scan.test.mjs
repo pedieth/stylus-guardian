@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { decodeActivatedLog, statusFor, summarize } from "../src/scan.mjs";
+import { decodeActivatedLog, statusFor, summarize, keepaliveCost, rankPrograms, icsFor, rssFor, CHAINS } from "../src/scan.mjs";
 
 const pad = (hex) => hex.replace("0x", "").padStart(64, "0");
 
@@ -69,6 +69,11 @@ test("dashboard explains needs upgrade, screening, extensions and UTC dates", ()
     "not urgent yet",
     "All dates are shown in UTC",
     "Codehash groups",
+    "Biggest risk: the next Stylus version",
+    "Most used",
+    "Alerts without an account",
+    "Events 30 days",
+    "Last updated",
     "timeZone:'UTC'",
   ]) assert.ok(html.includes(phrase), `missing dashboard phrase: ${phrase}`);
 });
@@ -78,4 +83,37 @@ test("dashboard text has no underscore or em dash", () => {
   const visible = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
   assert.ok(!visible.includes("_"), "underscore in visible text");
   assert.ok(!visible.includes("—"), "em dash in visible text");
+});
+
+test("keepaliveCost shows cents", () => {
+  const programs = [{ dataFeeWei: "90000000000000" }, { dataFeeWei: "90000000000000" }];
+  const cost = keepaliveCost(programs, 1400);
+  assert.ok(Math.abs(cost.medianDataFeeEth - 0.00009) < 1e-12);
+  assert.ok(Math.abs(cost.medianCostCents - 12.6) < 0.01);
+});
+
+test("rankPrograms puts busy programs first", () => {
+  const ranked = rankPrograms([
+    { program: "0xa", events30d: 0, balanceEth: 5 },
+    { program: "0xb", events30d: 100, balanceEth: 0 },
+    { program: "0xc", events30d: 0, balanceEth: 1 },
+  ]);
+  assert.deepEqual(ranked.map((p) => p.program), ["0xb", "0xa", "0xc"]);
+});
+
+test("ics and rss alerts are generated per address", () => {
+  const p = { program: "0x1111111111111111111111111111111111111111", status: "active", version: 3, chain: "Arbitrum One", events30d: 7, expiresAt: "2027-08-20T18:59:55.000Z" };
+  const ics = icsFor(p, "2026-12-16T00:00:00.000Z");
+  assert.ok(ics.includes("BEGIN:VCALENDAR"));
+  assert.ok(ics.includes("expires in 30 days"));
+  assert.ok(ics.includes("20270820T185955Z"));
+  const rss = rssFor(p, "2026-12-16T00:00:00.000Z");
+  assert.ok(rss.includes("<rss"));
+  assert.ok(rss.includes(p.program));
+  assert.equal(icsFor({ ...p, expiresAt: null }, "2026-12-16T00:00:00.000Z"), null);
+});
+
+test("chains cover One and Nova", () => {
+  assert.deepEqual(CHAINS.map((c) => c.id), ["one", "nova"]);
+  assert.equal(CHAINS[1].chainId, 42170);
 });
