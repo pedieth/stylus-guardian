@@ -11,61 +11,148 @@
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
 main{max-width:960px;margin:0 auto;padding:32px 20px 64px}
 h1{font-size:2rem;margin:0 0 8px}
+h2{font-size:1.25rem;margin:0 0 10px}
 .sub{color:var(--muted);margin:0 0 24px;line-height:1.5}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;min-width:140px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;min-width:140px;flex:1 1 140px}
 .stat b{display:block;font-size:1.4rem}
 .stat span{color:var(--muted);font-size:.85rem}
+.callout{background:var(--card);border:1px solid var(--warn);border-radius:12px;padding:18px 20px;margin-bottom:20px;line-height:1.6;color:var(--muted)}
+.callout h2{color:var(--warn)}
+.callout p{margin:0 0 10px}
+.callout p:last-child{margin-bottom:0}
+.screening{border-color:var(--accent)}
+.screening h2{color:var(--accent)}
 label{display:block;margin-bottom:8px;color:var(--muted)}
-input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:1rem;margin-bottom:20px}
+input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:1rem;margin-bottom:16px}
 input:focus{outline:2px solid var(--accent);outline-offset:2px}
+.views{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.views button{padding:10px 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:.95rem;cursor:pointer}
+.views button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.views button:focus{outline:2px solid var(--accent);outline-offset:2px}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);font-size:.95rem}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);font-size:.95rem;vertical-align:top}
 th{color:var(--muted);font-weight:600}
 td a{color:var(--accent);text-decoration:none}
 .mono{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;word-break:break-all}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;border:1px solid var(--border)}
-.active{color:var(--ok)} .warning{color:var(--warn)} .critical,.expired{color:var(--crit)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;border:1px solid var(--border);white-space:nowrap}
+.active{color:var(--ok)} .warning{color:var(--warn)} .critical,.expired,.needs-upgrade{color:var(--crit)}
 section{margin-top:36px;line-height:1.6;color:var(--muted)}
 section h2{color:var(--text)}
-footer{margin-top:48px;color:var(--muted);font-size:.85rem}
-@media(max-width:640px){th:nth-child(3),td:nth-child(3){display:none}}
+footer{margin-top:48px;color:var(--muted);font-size:.85rem;line-height:1.6}
+[hidden]{display:none}
+@media(max-width:640px){.hide-mobile{display:none}}
 </style>
 </head>
 <body>
 <main>
 <h1>Stylus Guardian</h1>
-<p class="sub">Public expiry watch for Arbitrum Stylus programs. New activations are paused since 2 October 2026, and activated programs expire after 365 days unless kept alive. This page lists every program found on Arbitrum One with its live countdown, read from the ArbWasm precompile.</p>
+<p class="sub">Public expiry watch for Arbitrum Stylus programs. New activations are paused since 2 October 2026, and activated programs expire after 365 days unless kept alive. This page lists every program found on Arbitrum One with its live countdown, read from the ArbWasm precompile. All dates are shown in UTC.</p>
 <div class="stats" id="stats" aria-live="polite"></div>
-<label for="search">Search by program address</label>
+
+<div class="callout" id="upgrade-note">
+<h2>Needs upgrade means off now</h2>
+<p id="upgrade-text">Loading live data...</p>
+<p id="expiry-note"></p>
+<p id="extension-note"></p>
+</div>
+
+<div class="callout screening" id="screening">
+<h2>For version 2 teams: activation gate screening pack</h2>
+<p id="screening-text">The immediate customers are the version 2 teams, not the active ones. They are the programs that must pass the review gate when permissioned activation reopens.</p>
+<p>A screening pack checks known WASM denial of service patterns before auditor review, records the evidence in one place, and plans expiry and keepalive once the program is reactivated. Screening is triage for auditors only. It is never a claim that a program is safe.</p>
+</div>
+
+<label for="search">Search by program address or codehash</label>
 <input id="search" type="search" placeholder="0x..." autocomplete="off">
-<table>
-<thead><tr><th>Program</th><th>Status</th><th>Version</th><th>Expires</th><th>Time left</th></tr></thead>
+<div class="views" role="group" aria-label="Choose view">
+<button type="button" id="view-programs" aria-pressed="true">Programs</button>
+<button type="button" id="view-groups" aria-pressed="false">Codehash groups</button>
+</div>
+<p class="sub" id="group-note"></p>
+<table id="program-table">
+<thead><tr><th>Program</th><th>Status</th><th class="hide-mobile">Version</th><th>Expires (UTC)</th><th>Time left</th></tr></thead>
 <tbody id="rows"><tr><td colspan="5">Loading live data...</td></tr></tbody>
 </table>
+<table id="group-table" hidden>
+<thead><tr><th>Codehash</th><th>Programs</th><th class="hide-mobile">Versions</th><th>Statuses</th><th>Program addresses</th></tr></thead>
+<tbody id="group-rows"><tr><td colspan="5">Loading live data...</td></tr></tbody>
+</table>
+
 <section>
 <h2>Keepalive</h2>
-<p>A program can be kept alive once it is at least 31 days old by calling codehashKeepalive on the ArbWasm precompile at 0x0000000000000000000000000000000000000071 with the data fee. Anyone can pay the fee, not only the deployer. Watch programTimeLeft and extend before expiry, because an expired program stops executing.</p>
+<p>A program can be kept alive once it is at least 31 days old by calling codehashKeepalive on the ArbWasm precompile at 0x0000000000000000000000000000000000000071 with the data fee. Anyone can pay the fee, not only the deployer. Watch programTimeLeft and extend before expiry, because an expired program stops executing. Keepalive only helps a program on the current Stylus version. It cannot save a version 2 program while the chain runs version 3.</p>
 <h2>Activation gate</h2>
-<p>When permissioned activation reopens, new programs will need auditor review before the Foundation multisig permits activation. Screening here means checking known WASM denial of service patterns only. It is never a claim that a program is safe.</p>
+<p>When permissioned activation reopens, new and upgraded programs will need auditor review before the Foundation multisig permits activation. Until then, version 2 programs have no path back to running. Screening here means checking known WASM denial of service patterns only. It is never a claim that a program is safe.</p>
 </section>
 <footer id="foot"></footer>
 </main>
 <script>
-const rows=document.getElementById('rows'),stats=document.getElementById('stats'),foot=document.getElementById('foot'),search=document.getElementById('search');
-let programs=[];
-function fmtLeft(s){if(s===null)return 'unknown';if(s<=0)return 'expired';const d=Math.floor(s/86400);return d>=1?d+' days':Math.floor(s/3600)+' hours'}
-function render(list){
- rows.innerHTML=list.length?list.map(p=>'<tr><td class="mono"><a href="https://arbiscan.io/address/'+p.program+'">'+p.program+'</a></td><td><span class="pill '+p.status+'">'+p.status+'</span></td><td>'+p.version+'</td><td>'+(p.expiresAt?p.expiresAt.slice(0,10):'unknown')+'</td><td>'+fmtLeft(p.timeLeftSeconds)+'</td></tr>').join(''):'<tr><td colspan="5">No program matches.</td></tr>';
+const rows=document.getElementById('rows'),groupRows=document.getElementById('group-rows'),stats=document.getElementById('stats'),foot=document.getElementById('foot'),search=document.getElementById('search');
+const programTable=document.getElementById('program-table'),groupTable=document.getElementById('group-table');
+const viewPrograms=document.getElementById('view-programs'),viewGroups=document.getElementById('view-groups');
+let programs=[],view='programs';
+const utcDate=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',year:'numeric',month:'short',day:'numeric'});
+const utcDateTime=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+function fmtDate(iso){return iso?utcDate.format(new Date(iso)):'unknown'}
+function fmtDateTime(iso){return iso?utcDateTime.format(new Date(iso))+' UTC':'unknown'}
+function fmtLeft(s){if(s===null||s===undefined)return 'unknown';if(s<=0)return 'expired';const d=Math.floor(s/86400);return d>=1?d+' days':Math.floor(s/3600)+' hours'}
+function shortHash(h){return h?h.slice(0,10)+'...'+h.slice(-6):'unknown'}
+function statusClass(s){return s.replace(/ /g,'-')}
+function matches(p,q){return !q||p.program.toLowerCase().includes(q)||(p.codeHash||'').toLowerCase().includes(q)}
+function groupByCodehash(list){
+ const map=new Map();
+ for(const p of list){
+  const key=(p.codeHash||'unknown').toLowerCase();
+  if(!map.has(key))map.set(key,{codeHash:key,programs:[],versions:new Set(),statuses:new Set()});
+  const g=map.get(key);g.programs.push(p);g.versions.add(p.version);g.statuses.add(p.status);
+ }
+ return [...map.values()].sort((a,b)=>b.programs.length-a.programs.length||a.codeHash.localeCompare(b.codeHash));
 }
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const list=programs.filter(p=>matches(p,q));
+ rows.innerHTML=list.length?list.map(p=>'<tr><td class="mono"><a href="https://arbiscan.io/address/'+p.program+'">'+p.program+'</a></td><td><span class="pill '+statusClass(p.status)+'">'+p.status+'</span></td><td class="hide-mobile">'+p.version+'</td><td title="'+fmtDateTime(p.expiresAt)+'">'+fmtDate(p.expiresAt)+'</td><td>'+fmtLeft(p.timeLeftSeconds)+'</td></tr>').join(''):'<tr><td colspan="5">No program matches.</td></tr>';
+ const groups=groupByCodehash(list);
+ groupRows.innerHTML=groups.length?groups.map(g=>'<tr><td class="mono" title="'+g.codeHash+'">'+shortHash(g.codeHash)+'</td><td>'+g.programs.length+'</td><td class="hide-mobile">'+[...g.versions].sort().join(', ')+'</td><td>'+[...g.statuses].sort().join(', ')+'</td><td class="mono">'+g.programs.map(p=>'<a href="https://arbiscan.io/address/'+p.program+'">'+shortHash(p.program)+'</a>').join('<br>')+'</td></tr>').join(''):'<tr><td colspan="5">No codehash group matches.</td></tr>';
+}
+function setView(next){
+ view=next;
+ programTable.hidden=view!=='programs';
+ groupTable.hidden=view!=='groups';
+ viewPrograms.setAttribute('aria-pressed',String(view==='programs'));
+ viewGroups.setAttribute('aria-pressed',String(view==='groups'));
+}
+viewPrograms.addEventListener('click',()=>setView('programs'));
+viewGroups.addEventListener('click',()=>setView('groups'));
 fetch('data.json').then(r=>r.json()).then(d=>{
  programs=d.programs;
- const crit=programs.filter(p=>p.status==='critical'||p.status==='expired').length;
- stats.innerHTML=[['Programs tracked',programs.length],['Activations seen',d.activationCount],['Expiring within 30 days',crit],['Needs upgrade',programs.filter(p=>p.status==='needs upgrade').length],['Stylus version',d.stylusVersion]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
- foot.textContent='Data generated '+d.generatedAt+' at Arbitrum One block '+d.latestBlock+'. Expiry window '+d.expiryDays+' days, keepalive age '+d.keepaliveDays+' days.';
- render(programs);
-}).catch(()=>{rows.innerHTML='<tr><td colspan="5">Live data could not be loaded.</td></tr>'});
-search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();render(programs.filter(p=>p.program.includes(q)))});
+ const needsUpgrade=programs.filter(p=>p.status==='needs upgrade');
+ const active=programs.filter(p=>p.status==='active'||p.status==='warning'||p.status==='critical');
+ const groups=groupByCodehash(programs);
+ const activeGroups=groupByCodehash(active);
+ const upgradeGroups=groupByCodehash(needsUpgrade);
+ const uniqueCodehashes=d.uniqueCodehashCount??groups.length;
+ const extensions=d.extensionCount??0;
+ const earliest=d.earliestActiveExpiry||active.filter(p=>p.expiresAt).map(p=>p.expiresAt).sort()[0]||null;
+ const daysToEarliest=earliest?Math.max(0,Math.round((new Date(earliest)-Date.now())/86400000)):null;
+ stats.innerHTML=[
+  ['Programs tracked',programs.length],
+  ['Unique codehashes',uniqueCodehashes],
+  ['Needs upgrade, off now',needsUpgrade.length],
+  ['Active',active.length],
+  ['Lifetime extensions ever',extensions],
+  ['Stylus version',d.stylusVersion]
+ ].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+ document.getElementById('upgrade-text').textContent=needsUpgrade.length+' programs are on Stylus version 2 while the chain runs version '+d.stylusVersion+'. Needs upgrade means they are not running now. Keepalive cannot save them, and they have no path back until permissioned activation reopens and they pass the review gate.';
+ document.getElementById('expiry-note').textContent=earliest?('The earliest active expiry is '+fmtDateTime(earliest)+', about '+daysToEarliest+' days away. Keepalive for active programs is not urgent yet. If teams do not reply now, timing may be the reason, not the idea.'):'No active expiry date is available yet.';
+ document.getElementById('extension-note').textContent='Only '+extensions+' lifetime extension has ever been recorded on chain. Almost nobody calls keepalive, which is both a sign of need and a sign that teams may not know.';
+ document.getElementById('screening-text').textContent='The immediate customers are the '+needsUpgrade.length+' version 2 programs across '+upgradeGroups.length+' unique codehashes, not the '+active.length+' active programs. They are the ones that must pass the review gate when permissioned activation reopens, so the screening pack is built for them first.';
+ document.getElementById('group-note').textContent='Grouping by codehash shows the real team count better than program count: '+programs.length+' programs share '+uniqueCodehashes+' unique codehashes. The '+active.length+' active programs cover '+activeGroups.length+' unique codehashes, and the '+needsUpgrade.length+' version 2 programs cover '+upgradeGroups.length+'.';
+ foot.textContent='Data generated '+fmtDateTime(d.generatedAt)+' at Arbitrum One block '+d.latestBlock+'. All dates on this page are UTC. Expiry window '+d.expiryDays+' days, keepalive age '+d.keepaliveDays+' days. Activations seen: '+d.activationCount+'.';
+ render();
+}).catch(()=>{rows.innerHTML='<tr><td colspan="5">Live data could not be loaded.</td></tr>';groupRows.innerHTML='<tr><td colspan="5">Live data could not be loaded.</td></tr>'});
+search.addEventListener('input',render);
 </script>
 </body>
 </html>

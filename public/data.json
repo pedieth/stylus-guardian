@@ -7,6 +7,13 @@
   "keepaliveDays": 31,
   "activationCount": 512,
   "extensionCount": 1,
+  "programCount": 482,
+  "uniqueCodehashCount": 480,
+  "activeCount": 66,
+  "activeUniqueCodehashCount": 64,
+  "needsUpgradeCount": 416,
+  "needsUpgradeUniqueCodehashCount": 416,
+  "earliestActiveExpiry": "2027-08-20T18:59:55.000Z",
   "programs": [
     {
       "codeHash": "0xbacc4e75ee5ba05092d45e69525b90f0ac659e0bcae50f4ad7b1c7c21066bec5",
