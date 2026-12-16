@@ -74,6 +74,9 @@ test("dashboard explains needs upgrade, screening, extensions and UTC dates", ()
     "Alerts without an account",
     "Events 30 days",
     "Last updated",
+    "Census snapshot, 16 Dec 2026, 05:29 UTC, Arbitrum One block 533752056",
+    "read from the ArbWasm precompile, snapshot below",
+    "Median cost to keep a program alive: about $0.12",
     "timeZone:'UTC'",
   ]) assert.ok(html.includes(phrase), `missing dashboard phrase: ${phrase}`);
 });
@@ -86,6 +89,8 @@ test("dashboard text has no underscore or em dash", () => {
   const shareText = [...html.matchAll(/<meta (?:property="og:|name="twitter:)(?:title|description)" content="([^"]*)">/g)].map((m) => m[1]).join(" ");
   assert.ok(shareText.length > 0, "share title and description present");
   assert.ok(!shareText.includes("_") && !shareText.includes("—"), "underscore or em dash in share text");
+  assert.ok(!html.includes("read live from"), "no live claim in share or intro text");
+  assert.ok(!html.includes("Loading live data"), "no live loading text");
   assert.ok(html.includes('property="og:image" content="https://pedieth.github.io/stylus-guardian/public/og.png"'), "og image set");
 });
 

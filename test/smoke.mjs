@@ -59,7 +59,10 @@ for (const phrase of [
   "20 Aug 2027",
   "Biggest risk: the next Stylus version",
   "all 2 active programs become needs upgrade overnight",
-  "Keepalive costs about 12.6 cents",
+  "Median cost to keep a program alive: about $0.13",
+  "12.6 cents",
+  "Census snapshot, 16 Dec 2026, 05:29 UTC, Arbitrum One block 533752056",
+  "read from the ArbWasm precompile, snapshot below",
   "Last updated",
   "Alerts without an account",
   "BusyProgram",
@@ -71,6 +74,7 @@ for (const phrase of [
 ]) {
   if (!bodyText.includes(phrase)) throw new Error(`missing dashboard text: ${phrase}`);
 }
+if (bodyText.includes("Loading live data")) throw new Error("stale live loading text");
 if (bodyText.includes("_")) throw new Error("underscore in visible dashboard text");
 if (bodyText.includes("—")) throw new Error("em dash in visible dashboard text");
 await page.fill("#search", "2222");
