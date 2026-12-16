@@ -32,7 +32,11 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.route("**/data.json", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(fixture) }));
+await page.emulateMedia({ colorScheme: "dark" });
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
+// Theme: prefers-color-scheme default, toggle, persistence.
+if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "dark") throw new Error("dark prefers-color-scheme default not applied");
+if ((await page.locator("#theme-toggle").getAttribute("aria-label")) !== "Switch to light theme") throw new Error("theme toggle label wrong in dark theme");
 await page.waitForSelector("tbody tr td a");
 const rows = await page.locator("#rows tr").count();
 if (rows !== 3) throw new Error(`expected 3 rows, got ${rows}`);
@@ -155,7 +159,19 @@ await page.waitForFunction(() => document.getElementById("wallet-status").textCo
 const failCalls = await page.evaluate(() => window.__walletCalls);
 if (failCalls.some((c) => c.method === "eth_sendTransaction")) throw new Error("transaction sent despite estimateGas failure");
 await page.addScriptTag({ content: axe });
-const violations = await page.evaluate(async () => (await window.axe.run()).violations.map((v) => v.id));
+const darkViolations = await page.evaluate(async () => (await window.axe.run()).violations.map((v) => v.id));
+if (darkViolations.length) throw new Error("axe violations in dark theme: " + darkViolations.join(", "));
+await page.click("#theme-toggle");
+await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+if ((await page.evaluate(() => localStorage.getItem("stylus-guardian-theme"))) !== "light") throw new Error("light theme choice not persisted");
+if ((await page.locator("#theme-toggle").getAttribute("aria-label")) !== "Switch to dark theme") throw new Error("theme toggle label wrong in light theme");
+const lightViolations = await page.evaluate(async () => (await window.axe.run()).violations.map((v) => v.id));
+if (lightViolations.length) throw new Error("axe violations in light theme: " + lightViolations.join(", "));
+// Stored choice wins over the dark system preference after reload.
+await page.reload();
+await page.waitForSelector("tbody tr td a");
+if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light") throw new Error("persisted light theme not restored after reload");
+await page.click("#theme-toggle");
+await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
 await browser.close(); server.close();
-if (violations.length) throw new Error("axe violations: " + violations.join(", "));
-console.log("smoke ok: 3 rows, usage rank, risk banner, cost cents, alerts, Nova, search, groups, UTC, keepalive wallet flow, cast commands, axe clean");
+console.log("smoke ok: 3 rows, usage rank, risk banner, cost cents, alerts, Nova, search, groups, UTC, keepalive wallet flow, cast commands, theme toggle persisted, axe clean both themes");
