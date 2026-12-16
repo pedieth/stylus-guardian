@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { decodeActivatedLog, statusFor } from "../src/scan.mjs";
+import { decodeActivatedLog, statusFor, summarize } from "../src/scan.mjs";
 
 const pad = (hex) => hex.replace("0x", "").padStart(64, "0");
 
@@ -37,6 +37,40 @@ test("statusFor thresholds", () => {
   assert.equal(statusFor(10 * 86400, 0), "critical");
   assert.equal(statusFor(60 * 86400, 0), "warning");
   assert.equal(statusFor(200 * 86400, 0), "active");
+});
+
+test("summarize counts codehash groups and earliest active expiry", () => {
+  const programs = [
+    { codeHash: "0xAA", version: 3, status: "active", expiresAt: "2027-08-20T18:59:55.000Z" },
+    { codeHash: "0xaa", version: 3, status: "active", expiresAt: "2027-09-01T00:00:00.000Z" },
+    { codeHash: "0xbb", version: 2, status: "needs upgrade", expiresAt: null },
+  ];
+  const s = summarize(programs, 1);
+  assert.equal(s.programCount, 3);
+  assert.equal(s.uniqueCodehashCount, 2);
+  assert.equal(s.activeCount, 2);
+  assert.equal(s.activeUniqueCodehashCount, 1);
+  assert.equal(s.needsUpgradeCount, 1);
+  assert.equal(s.needsUpgradeUniqueCodehashCount, 1);
+  assert.equal(s.extensionCount, 1);
+  assert.equal(s.earliestActiveExpiry, "2027-08-20T18:59:55.000Z");
+});
+
+test("dashboard explains needs upgrade, screening, extensions and UTC dates", () => {
+  const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  for (const phrase of [
+    "Needs upgrade means off now",
+    "not running now",
+    "Keepalive cannot save them",
+    "no path back until permissioned activation reopens",
+    "activation gate screening pack",
+    "Lifetime extensions ever",
+    "Almost nobody calls keepalive",
+    "not urgent yet",
+    "All dates are shown in UTC",
+    "Codehash groups",
+    "timeZone:'UTC'",
+  ]) assert.ok(html.includes(phrase), `missing dashboard phrase: ${phrase}`);
 });
 
 test("dashboard text has no underscore or em dash", () => {

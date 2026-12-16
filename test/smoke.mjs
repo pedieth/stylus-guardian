@@ -7,10 +7,15 @@ const axe = readFileSync(new URL("../../tools/ui-tools/node_modules/axe-core/axe
 const fixture = {
   generatedAt: "2026-12-16T00:00:00.000Z", latestBlock: 533746000,
   stylusVersion: 3, expiryDays: 365, keepaliveDays: 31,
-  activationCount: 2, extensionCount: 0,
+  activationCount: 3, extensionCount: 1,
+  programCount: 3, uniqueCodehashCount: 2,
+  activeCount: 2, activeUniqueCodehashCount: 1,
+  needsUpgradeCount: 1, needsUpgradeUniqueCodehashCount: 1,
+  earliestActiveExpiry: "2027-08-20T18:59:55.000Z",
   programs: [
-    { program: "0x1111111111111111111111111111111111111111", version: 3, timeLeftSeconds: 864000, expiresAt: "2026-12-26T00:00:00.000Z", status: "critical" },
-    { program: "0x2222222222222222222222222222222222222222", version: 2, timeLeftSeconds: 17280000, expiresAt: "2027-07-01T00:00:00.000Z", status: "active" },
+    { program: "0x1111111111111111111111111111111111111111", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 21390545, expiresAt: "2027-08-20T18:59:55.000Z", status: "active" },
+    { program: "0x3333333333333333333333333333333333333333", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 22000000, expiresAt: "2027-08-27T00:00:00.000Z", status: "active" },
+    { program: "0x2222222222222222222222222222222222222222", codeHash: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", version: 2, timeLeftSeconds: null, expiresAt: null, status: "needs upgrade" },
   ],
 };
 
@@ -25,14 +30,42 @@ const page = await browser.newPage();
 await page.route("**/data.json", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(fixture) }));
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 await page.waitForSelector("tbody tr td a");
-const rows = await page.locator("tbody tr").count();
-if (rows !== 2) throw new Error(`expected 2 rows, got ${rows}`);
+const rows = await page.locator("#rows tr").count();
+if (rows !== 3) throw new Error(`expected 3 rows, got ${rows}`);
+const bodyText = await page.locator("body").innerText();
+for (const phrase of [
+  "Needs upgrade means off now",
+  "1 programs are on Stylus version 2 while the chain runs version 3",
+  "not running now",
+  "Keepalive cannot save them",
+  "earliest active expiry is 20 Aug 2027",
+  "not urgent yet",
+  "Only 1 lifetime extension has ever been recorded",
+  "Almost nobody calls keepalive",
+  "immediate customers are the 1 version 2 programs",
+  "Unique codehashes",
+  "All dates are shown in UTC",
+  "20 Aug 2027",
+]) {
+  if (!bodyText.includes(phrase)) throw new Error(`missing dashboard text: ${phrase}`);
+}
+if (bodyText.includes("_")) throw new Error("underscore in visible dashboard text");
+if (bodyText.includes("—")) throw new Error("em dash in visible dashboard text");
 await page.fill("#search", "2222");
-await page.waitForFunction(() => document.querySelectorAll("tbody tr").length === 1);
+await page.waitForFunction(() => document.querySelectorAll("#rows tr").length === 1);
+await page.fill("#search", "bbbb");
+await page.waitForFunction(() => document.querySelectorAll("#rows tr").length === 1);
 await page.fill("#search", "");
-await page.waitForFunction(() => document.querySelectorAll("tbody tr").length === 2);
+await page.waitForFunction(() => document.querySelectorAll("#rows tr").length === 3);
+await page.click("#view-groups");
+await page.waitForFunction(() => !document.getElementById("group-table").hidden);
+const groupRows = await page.locator("#group-rows tr").count();
+if (groupRows !== 2) throw new Error(`expected 2 codehash groups, got ${groupRows}`);
+const groupText = await page.locator("#group-table").innerText();
+if (!groupText.includes("0xaaaaaaaa...aaaaaa")) throw new Error("group codehash not rendered");
+await page.click("#view-programs");
 await page.addScriptTag({ content: axe });
 const violations = await page.evaluate(async () => (await window.axe.run()).violations.map((v) => v.id));
 await browser.close(); server.close();
 if (violations.length) throw new Error("axe violations: " + violations.join(", "));
-console.log("smoke ok: 2 rows, search filters, axe clean");
+console.log("smoke ok: 3 rows, search by address and codehash, 2 codehash groups, upgrade copy, UTC dates, axe clean");
