@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logo.webp" width="120" alt="Stylus Guardian logo"></p>
+
 # Stylus Guardian
 
 Public expiry watch for Arbitrum Stylus programs.
