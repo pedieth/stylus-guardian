@@ -180,8 +180,8 @@ await page.waitForSelector("tbody tr td a");
 if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light") throw new Error("persisted light theme not restored after reload");
 await page.click("#theme-toggle");
 await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
-// Mobile: no horizontal page scroll or wobble. The wide table may scroll
-// inside its wrapper only; nothing outside it may exceed the viewport.
+// Mobile: no horizontal page scroll or wobble, and each table row renders
+// as a small card (no sideways table scroll under 720px).
 for (const width of [320, 360, 390]) {
   await page.setViewportSize({ width, height: 800 });
   await page.waitForTimeout(150);
@@ -189,7 +189,6 @@ for (const width of [320, 360, 390]) {
     const vw = document.documentElement.clientWidth;
     const offenders = [];
     document.querySelectorAll("*").forEach((el) => {
-      if (el.closest(".tablewrap") && !el.classList.contains("tablewrap")) return;
       const r = el.getBoundingClientRect();
       if (r.width && (r.right > vw + 0.5 || r.left < -0.5)) offenders.push(el.tagName + "." + String(el.className).slice(0, 40));
     });
@@ -199,6 +198,13 @@ for (const width of [320, 360, 390]) {
     throw new Error(`horizontal page scroll at ${width}px: scrollWidth ${mobile.scrollWidth}/${mobile.bodyScrollWidth} > viewport ${mobile.vw}`);
   }
   if (mobile.offenders.length) throw new Error(`elements overflow viewport at ${width}px: ${mobile.offenders.join(", ")}`);
+  const card = await page.evaluate(() => {
+    const tr = document.querySelector("#rows tr");
+    const wrap = document.querySelector(".tablewrap");
+    return { display: getComputedStyle(tr).display, wrapScrolls: wrap.scrollWidth > wrap.clientWidth + 0.5 };
+  });
+  if (card.display !== "block") throw new Error(`mobile row is not a card at ${width}px: display ${card.display}`);
+  if (card.wrapScrolls) throw new Error(`table wrapper still scrolls sideways at ${width}px`);
 }
 await browser.close(); server.close();
 console.log("smoke ok: 3 rows, usage rank, risk banner, cost cents, alerts, Nova, search, groups, UTC, keepalive wallet flow, cast commands, theme toggle persisted, axe clean both themes, no mobile horizontal scroll");
