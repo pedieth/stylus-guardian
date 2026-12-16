@@ -141,6 +141,13 @@ function actionCell(p){
  const cast='<details><summary>Verify with cast</summary><code class="cast">'+castCheck(p)+'</code>'+(canKeepalive?'<code class="cast">'+castKeepalive(p)+'</code>':'')+'</details>';
  return alerts+button+cast;
 }
+function revertDataOf(e){
+ // Wallets nest revert data differently: MetaMask may put it in
+ // e.data, e.data.data, or e.error.data. Read all three.
+ const candidates=[e&&e.data,e&&e.data&&e.data.data,e&&e.error&&e.error.data];
+ for(const c of candidates){if(typeof c==='string'&&c.startsWith('0x'))return c}
+ return '';
+}
 async function keepalive(programAddress,button){
  const status=document.getElementById('wallet-status');
  const p=programs.find(x=>x.program===programAddress);
@@ -156,7 +163,7 @@ async function keepalive(programAddress,button){
   try{
    await window.ethereum.request({method:'eth_call',params:[{from:accounts[0],to:ARBWASM,data,value:'0x0'},'latest']});
   }catch(e){
-   const revertData=(e&&e.data&&typeof e.data==='string')?e.data:'';
+   const revertData=revertDataOf(e);
    if(revertData.startsWith('0x09781ab7')&&revertData.length>=138){
     feeWei=BigInt('0x'+revertData.slice(74,138));
    }else if(revertData.startsWith('0x16bd0cf8')){
@@ -166,7 +173,20 @@ async function keepalive(programAddress,button){
    }
   }
   const value=feeWei+feeWei/5n;
-  const txHash=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:accounts[0],to:ARBWASM,data,value:'0x'+value.toString(16)}]});
+  const tx={from:accounts[0],to:ARBWASM,data,value:'0x'+value.toString(16)};
+  // Preflight: estimate gas first so a reverting call never burns gas.
+  let gas;
+  try{
+   gas=await window.ethereum.request({method:'eth_estimateGas',params:[tx]});
+  }catch(e){
+   const revertData=revertDataOf(e);
+   if(revertData.startsWith('0x16bd0cf8'))status.textContent='Too soon: this program is under 31 days old, keepalive is not allowed yet.';
+   else if(revertData.startsWith('0x637d968f'))status.textContent='This program needs an upgrade first. Keepalive cannot help it.';
+   else status.textContent='Keepalive was not sent: the call would fail on chain, so no gas was spent.';
+   return;
+  }
+  if(typeof gas==='string'&&gas.startsWith('0x'))tx.gas=gas;
+  const txHash=await window.ethereum.request({method:'eth_sendTransaction',params:[tx]});
   status.textContent='Keepalive transaction sent: '+txHash+'. Any excess fee is refunded by the precompile.';
  }catch(e){
   status.textContent='Keepalive was not sent: '+((e&&e.message)||'wallet rejected the request')+'.';
