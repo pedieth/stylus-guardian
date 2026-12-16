@@ -51,6 +51,29 @@ export function decodeActivatedLog(log) {
   };
 }
 
+// Summary facts the dashboard leads with. Needs upgrade programs are version 2
+// while the chain runs a newer Stylus version: they are not running now and
+// keepalive cannot save them. Grouping by codeHash approximates team count.
+export function summarize(programs, extensionCount = 0) {
+  const unique = (list) => new Set(list.map((p) => (p.codeHash || "").toLowerCase())).size;
+  const needsUpgrade = programs.filter((p) => p.status === "needs upgrade");
+  const active = programs.filter((p) => ["active", "warning", "critical"].includes(p.status));
+  const earliestActiveExpiry = active
+    .filter((p) => p.expiresAt)
+    .map((p) => p.expiresAt)
+    .sort()[0] ?? null;
+  return {
+    programCount: programs.length,
+    uniqueCodehashCount: unique(programs),
+    activeCount: active.length,
+    activeUniqueCodehashCount: unique(active),
+    needsUpgradeCount: needsUpgrade.length,
+    needsUpgradeUniqueCodehashCount: unique(needsUpgrade),
+    extensionCount,
+    earliestActiveExpiry,
+  };
+}
+
 export function statusFor(timeLeftSeconds, nowSeconds) {
   if (timeLeftSeconds === null) return "unknown";
   if (timeLeftSeconds <= 0) return "expired";
@@ -174,6 +197,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     generatedAt: new Date().toISOString(), chain: "Arbitrum One", latestBlock: latest,
     stylusVersion, expiryDays, keepaliveDays,
     activationCount: activations.length, extensionCount: extensions.length,
+    ...summarize(programs, extensions.length),
     programs,
   };
   writeFileSync(outPath, JSON.stringify(payload, null, 2));
