@@ -1,12 +1,13 @@
 // Stylus Guardian scanner: enumerates Arbitrum Stylus program activations
-// from ArbWasm precompile events and reads live expiry state.
+// on Arbitrum One and Nova from ArbWasm precompile events, reads live expiry
+// state, usage signals and keepalive cost, and writes static alert files.
 // ArbWasm: 0x0000000000000000000000000000000000000071
 // Events (OffchainLabs/nitro precompiles/ArbWasm.go):
 //   ProgramActivated(bytes32 codeHash, bytes32 moduleHash, address program, uint256 dataFee, uint16 version)
 //   ProgramLifetimeExtended(bytes32 codeHash, uint256 dataFee)
 // Views: programTimeLeft(address) uint64, programVersion(address) uint16,
 //        stylusVersion() uint16, expiryDays() uint16, keepaliveDays() uint16
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 
 export const ARBWASM = "0x0000000000000000000000000000000000000071";
 export const TOPIC_ACTIVATED = "0xc0e812780707128d9a180db8ee4d1c1f1300b6dd0626d577b5d9ac759b76253c";
@@ -18,16 +19,30 @@ export const SELECTORS = {
   expiryDays: "0x309f6555",
   keepaliveDays: "0x0a936455",
 };
-const RPC = process.env.ARB_RPC_URL || "https://arb1.arbitrum.io/rpc";
+
+// Nova official RPC caps eth_getLogs at 2000 blocks, so Nova uses a public
+// RPC with a 50000 block range. Nova Stylus era starts around block 74M
+// (Sep 2024); One lookback covers Sep 2024 with margin.
+export const CHAINS = [
+  {
+    id: "one", name: "Arbitrum One", chainId: 42161,
+    rpc: process.env.ARB_RPC_URL || "https://arb1.arbitrum.io/rpc",
+    explorer: "https://arbiscan.io/address/",
+    chunk: 2000000, usageChunk: 100000, lookbackBlocks: 220000000, blocksPerDay: 345600,
+  },
+  {
+    id: "nova", name: "Arbitrum Nova", chainId: 42170,
+    rpc: process.env.NOVA_RPC_URL || "https://arbitrum-nova-rpc.publicnode.com",
+    explorer: "https://nova.arbiscan.io/address/",
+    chunk: 50000, usageChunk: 50000, fromBlock: 74000000, blocksPerDay: 20000,
+  },
+];
 
 export function decodeActivatedLog(log) {
   const data = log.data.slice(2);
   const word = (i) => data.slice(i * 64, i * 64 + 64);
-  // Indexed fields may live in topics; handle both layouts.
   let codeHash, moduleHash, program, dataFee, version;
   if (log.topics.length >= 2) {
-    // Live layout verified on Arbitrum One: codeHash indexed in topic 1,
-    // data holds moduleHash, program, dataFee, version.
     codeHash = log.topics[1];
     moduleHash = "0x" + word(0);
     program = "0x" + word(1).slice(24);
@@ -51,9 +66,6 @@ export function decodeActivatedLog(log) {
   };
 }
 
-// Summary facts the dashboard leads with. Needs upgrade programs are version 2
-// while the chain runs a newer Stylus version: they are not running now and
-// keepalive cannot save them. Grouping by codeHash approximates team count.
 export function summarize(programs, extensionCount = 0) {
   const unique = (list) => new Set(list.map((p) => (p.codeHash || "").toLowerCase())).size;
   const needsUpgrade = programs.filter((p) => p.status === "needs upgrade");
@@ -83,10 +95,86 @@ export function statusFor(timeLeftSeconds, nowSeconds) {
   return "active";
 }
 
-async function rpc(method, params, tries = 6) {
+export function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+// Keepalive cost from the median activation data fee, in ETH and USD cents.
+export function keepaliveCost(programs, ethPriceUsd) {
+  const feesEth = programs
+    .map((p) => Number(BigInt(p.dataFeeWei || "0")) / 1e18)
+    .filter((f) => f > 0);
+  const medianEth = median(feesEth);
+  if (medianEth === null) return null;
+  return {
+    medianDataFeeEth: medianEth,
+    ethPriceUsd,
+    medianCostUsd: ethPriceUsd ? medianEth * ethPriceUsd : null,
+    medianCostCents: ethPriceUsd ? medianEth * ethPriceUsd * 100 : null,
+  };
+}
+
+// Usage rank: events in the last 30 days first, then balance held.
+// A busy program that is dying is news; a dead test is not.
+export function rankPrograms(programs) {
+  return [...programs].sort((a, b) =>
+    (b.events30d ?? 0) - (a.events30d ?? 0) ||
+    (b.balanceEth ?? 0) - (a.balanceEth ?? 0) ||
+    (a.timeLeftSeconds ?? 1e18) - (b.timeLeftSeconds ?? 1e18));
+}
+
+const icsDate = (iso) => iso.replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+// No-account alert: one calendar event at expiry, one 30 days before.
+export function icsFor(p, generatedAt) {
+  if (!p.expiresAt) return null;
+  const warn = new Date(new Date(p.expiresAt).getTime() - 30 * 86400000).toISOString();
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stylus Guardian//EN",
+    "BEGIN:VEVENT",
+    `UID:${p.program}-warn@stylus-guardian`,
+    `DTSTAMP:${icsDate(generatedAt)}`,
+    `DTSTART:${icsDate(warn)}`,
+    `SUMMARY:Stylus program ${p.program} expires in 30 days`,
+    "DESCRIPTION:Call codehashKeepalive on the ArbWasm precompile before expiry. Dates are UTC.",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    `UID:${p.program}-expiry@stylus-guardian`,
+    `DTSTAMP:${icsDate(generatedAt)}`,
+    `DTSTART:${icsDate(p.expiresAt)}`,
+    `SUMMARY:Stylus program ${p.program} expires`,
+    "DESCRIPTION:An expired Stylus program stops executing. Dates are UTC.",
+    "END:VEVENT",
+    "END:VCALENDAR", "",
+  ];
+  return lines.join("\r\n");
+}
+
+const xmlEscape = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// No-account alert feed for one program. Download counts are the demand metric.
+export function rssFor(p, generatedAt) {
+  const expiry = p.expiresAt ? new Date(p.expiresAt).toUTCString() : "unknown";
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>Stylus Guardian alerts for ${xmlEscape(p.program)}</title>
+<link>https://pedieth.github.io/stylus-guardian/public/</link>
+<description>Expiry alerts for one Arbitrum Stylus program. No account needed.</description>
+<item><title>Program ${xmlEscape(p.program)} status ${xmlEscape(p.status)}, expires ${expiry}</title>
+<guid>${xmlEscape(p.program)}-${xmlEscape(p.expiresAt || "unknown")}</guid>
+<pubDate>${new Date(generatedAt).toUTCString()}</pubDate>
+<description>Chain ${xmlEscape(p.chain || "Arbitrum One")}, version ${p.version}, events in last 30 days ${p.events30d ?? 0}. Call codehashKeepalive before expiry.</description></item>
+</channel></rss>
+`;
+}
+
+async function rpc(chain, method, params, tries = 6) {
   for (let i = 0; i < tries; i++) {
     try {
-      const res = await fetch(RPC, {
+      const res = await fetch(chain.rpc, {
         method: "POST",
         headers: { "content-type": "application/json", "user-agent": "stylus-guardian" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
@@ -101,42 +189,56 @@ async function rpc(method, params, tries = 6) {
   }
 }
 
-const callUint = async (selector, argAddress) => {
+async function rpcBatch(chain, calls) {
+  for (let t = 0; t < 6; t++) {
+    try {
+      const res = await fetch(chain.rpc, {
+        method: "POST",
+        headers: { "content-type": "application/json", "user-agent": "stylus-guardian" },
+        body: JSON.stringify(calls.map((c, i) => ({ jsonrpc: "2.0", id: i, method: c[0], params: c[1] }))),
+      });
+      const out = await res.json();
+      if (Array.isArray(out)) return out.sort((a, b) => a.id - b.id);
+    } catch {}
+    await new Promise((r) => setTimeout(r, 2000 * (t + 1)));
+  }
+  return [];
+}
+
+const callUint = async (chain, selector, argAddress) => {
   const data = argAddress ? selector + argAddress.slice(2).padStart(64, "0") : selector;
-  const out = await rpc("eth_call", [{ to: ARBWASM, data }, "latest"]);
+  const out = await rpc(chain, "eth_call", [{ to: ARBWASM, data }, "latest"]);
   return Number(BigInt(out));
 };
 
-export async function scan({ fromBlock, toBlock, chunk = 2000000, checkpointPath, onProgress } = {}) {
-  const latest = toBlock ?? Number(BigInt(await rpc("eth_blockNumber", [])));
-  // Stylus mainnet launched Sep 2024; default lookback covers it with margin.
-  const start = fromBlock ?? Math.max(0, latest - 220000000);
+export async function scanChain(chain, { checkpointPath, onProgress } = {}) {
+  const latest = Number(BigInt(await rpc(chain, "eth_blockNumber", [])));
+  const start = chain.fromBlock ?? Math.max(0, latest - chain.lookbackBlocks);
   let state = { nextBlock: start, activations: [], extensions: [] };
   if (checkpointPath && existsSync(checkpointPath)) {
     state = JSON.parse(readFileSync(checkpointPath, "utf8"));
   }
-  for (let end = Math.max(state.nextBlock, start); end <= latest; end += chunk) {
-    const lo = end;
-    const hi = Math.min(end + chunk - 1, latest);
+  for (let lo = Math.max(state.nextBlock, start); lo <= latest; lo += chain.chunk) {
+    const hi = Math.min(lo + chain.chunk - 1, latest);
     for (const [topic, key] of [[TOPIC_ACTIVATED, "activations"], [TOPIC_EXTENDED, "extensions"]]) {
-      const logs = await rpc("eth_getLogs", [{
+      const logs = await rpc(chain, "eth_getLogs", [{
         address: ARBWASM, topics: [topic],
         fromBlock: "0x" + lo.toString(16), toBlock: "0x" + hi.toString(16),
       }]);
       for (const log of logs) {
         if (key === "activations") state.activations.push(decodeActivatedLog(log));
-        else state.extensions.push({ blockNumber: Number(BigInt(log.blockNumber)), txHash: log.transactionHash, topics: log.topics, data: log.data });
+        else state.extensions.push({ blockNumber: Number(BigInt(log.blockNumber)), txHash: log.transactionHash });
       }
     }
     state.nextBlock = hi + 1;
     if (checkpointPath) writeFileSync(checkpointPath, JSON.stringify(state));
-    onProgress?.(hi, latest, state.activations.length);
+    onProgress?.(chain.id, hi, latest, state.activations.length);
     if (hi >= latest) break;
   }
   return { ...state, latest };
 }
 
-export async function enrich(activations) {
+export async function enrich(chain, activations) {
   const byProgram = new Map();
   for (const a of activations) byProgram.set(a.program, a);
   const now = Math.floor(Date.now() / 1000);
@@ -144,28 +246,22 @@ export async function enrich(activations) {
   const values = new Map();
   for (let i = 0; i < list.length; i += 10) {
     const slice = list.slice(i, i + 10);
-    const batch = [];
-    slice.forEach((a, j) => {
-      batch.push({ jsonrpc: "2.0", id: j * 2, method: "eth_call", params: [{ to: ARBWASM, data: SELECTORS.programTimeLeft + a.program.slice(2).padStart(64, "0") }, "latest"] });
-      batch.push({ jsonrpc: "2.0", id: j * 2 + 1, method: "eth_call", params: [{ to: ARBWASM, data: SELECTORS.programVersion + a.program.slice(2).padStart(64, "0") }, "latest"] });
+    const calls = [];
+    slice.forEach((a) => {
+      calls.push(["eth_call", [{ to: ARBWASM, data: SELECTORS.programTimeLeft + a.program.slice(2).padStart(64, "0") }, "latest"]]);
+      calls.push(["eth_call", [{ to: ARBWASM, data: SELECTORS.programVersion + a.program.slice(2).padStart(64, "0") }, "latest"]]);
+      calls.push(["eth_getBalance", [a.program, "latest"]]);
     });
-    let out = [];
-    for (let t = 0; t < 6; t++) {
-      try {
-        const res = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "stylus-guardian" }, body: JSON.stringify(batch) });
-        out = await res.json();
-        if (Array.isArray(out)) break;
-      } catch {}
-      await new Promise((r) => setTimeout(r, 2000 * (t + 1)));
-    }
-    for (const item of (Array.isArray(out) ? out : [])) {
-      const a = slice[Math.floor(item.id / 2)];
+    const out = await rpcBatch(chain, calls);
+    for (const item of out) {
+      const a = slice[Math.floor(item.id / 3)];
       if (!a) continue;
-      if (item.error || !item.result) { const e = values.get(a.program) || {}; if (item.id % 2 === 0) e.error = item.error?.message || "reverted"; values.set(a.program, e); continue; }
       const entry = values.get(a.program) || {};
-      if (item.error && item.id % 2 === 0) entry.error = item.error.message || "reverted";
-      if (item.id % 2 === 0) entry.timeLeft = Number(BigInt(item.result));
-      else entry.version = Number(BigInt(item.result));
+      if (item.error || !item.result) {
+        if (item.id % 3 === 0) entry.error = item.error?.message || "reverted";
+      } else if (item.id % 3 === 0) entry.timeLeft = Number(BigInt(item.result));
+      else if (item.id % 3 === 1) entry.version = Number(BigInt(item.result));
+      else entry.balanceEth = Number(BigInt(item.result)) / 1e18;
       values.set(a.program, entry);
     }
   }
@@ -173,7 +269,9 @@ export async function enrich(activations) {
     const v = values.get(a.program) || {};
     const timeLeft = v.timeLeft ?? null;
     return {
-      ...a, version: v.version ?? a.version, timeLeftSeconds: timeLeft,
+      ...a, chain: chain.name, chainId: chain.chainId,
+      version: v.version ?? a.version, timeLeftSeconds: timeLeft,
+      balanceEth: v.balanceEth ?? 0, events30d: 0, txs30d: 0, verifiedName: null,
       expiresAt: timeLeft === null ? null : new Date((now + timeLeft) * 1000).toISOString(),
       status: v.error?.includes("ProgramNeedsUpgrade") ? "needs upgrade" : v.error?.includes("ProgramExpired") ? "expired" : statusFor(timeLeft, now),
     };
@@ -182,24 +280,131 @@ export async function enrich(activations) {
   return programs;
 }
 
+// Usage proxy that works free on public RPC: events emitted by the program
+// contracts in the last 30 days, plus distinct transactions emitting them.
+// Caller contracts are not visible in logs, and Arbiscan needs a key now.
+export async function usage30d(chain, programs, latest) {
+  if (!programs.length) return programs;
+  const from = Math.max(0, latest - chain.blocksPerDay * 30);
+  const addresses = programs.map((p) => p.program);
+  const byAddress = new Map(programs.map((p) => [p.program, { events: 0, txs: new Set() }]));
+  for (let lo = from; lo <= latest; lo += chain.usageChunk) {
+    const hi = Math.min(lo + chain.usageChunk - 1, latest);
+    const logs = await rpc(chain, "eth_getLogs", [{
+      address: addresses,
+      fromBlock: "0x" + lo.toString(16), toBlock: "0x" + hi.toString(16),
+    }]);
+    for (const log of logs) {
+      const entry = byAddress.get((log.address || "").toLowerCase());
+      if (entry) { entry.events++; entry.txs.add(log.transactionHash); }
+    }
+    if (hi >= latest) break;
+  }
+  for (const p of programs) {
+    const entry = byAddress.get(p.program);
+    p.events30d = entry.events;
+    p.txs30d = entry.txs.size;
+  }
+  return programs;
+}
+
+// Verified name from Sourcify, free and no key. Checked for top programs only.
+export async function verifiedNames(chain, programs, limit = 50) {
+  const top = rankPrograms(programs).slice(0, limit);
+  for (const p of top) {
+    try {
+      const res = await fetch(
+        `https://sourcify.dev/server/v2/contract/${chain.chainId}/${p.program}?fields=compilation`,
+        { headers: { "user-agent": "stylus-guardian" } });
+      const json = await res.json();
+      p.verifiedName = json?.compilation?.name || null;
+    } catch { p.verifiedName = null; }
+  }
+  return programs;
+}
+
+export async function ethPriceUsd() {
+  try {
+    const res = await fetch("https://api.coinbase.com/v2/prices/ETH-USD/spot",
+      { headers: { "user-agent": "stylus-guardian" } });
+    const json = await res.json();
+    return Number(json?.data?.amount) || null;
+  } catch { return null; }
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const checkpointPath = new URL("../data/checkpoint.json", import.meta.url).pathname;
-  const outPath = new URL("../public/data.json", import.meta.url).pathname;
-  const { activations, extensions, latest } = await scan({
-    checkpointPath,
-    onProgress: (hi, lat, n) => console.log(`block ${hi}/${lat} activations ${n}`),
-  });
-  const [stylusVersion, expiryDays, keepaliveDays] = await Promise.all([
-    callUint(SELECTORS.stylusVersion), callUint(SELECTORS.expiryDays), callUint(SELECTORS.keepaliveDays),
-  ]);
-  const programs = await enrich(activations);
+  const generatedAt = new Date().toISOString();
+  const price = await ethPriceUsd();
+  const chainResults = [];
+  const allPrograms = [];
+  for (const chain of CHAINS) {
+    const checkpointPath = new URL(`../data/checkpoint-${chain.id}.json`, import.meta.url).pathname;
+    // Migrate the original One checkpoint on first multi-chain run.
+    const legacy = new URL("../data/checkpoint.json", import.meta.url).pathname;
+    if (chain.id === "one" && !existsSync(checkpointPath) && existsSync(legacy)) {
+      writeFileSync(checkpointPath, readFileSync(legacy));
+    }
+    const { activations, extensions, latest } = await scanChain(chain, {
+      checkpointPath,
+      onProgress: (id, hi, lat, n) => console.log(`${id} block ${hi}/${lat} activations ${n}`),
+    });
+    const [stylusVersion, expiryDays, keepaliveDays] = await Promise.all([
+      callUint(chain, SELECTORS.stylusVersion),
+      callUint(chain, SELECTORS.expiryDays),
+      callUint(chain, SELECTORS.keepaliveDays),
+    ]);
+    let programs = await enrich(chain, activations);
+    programs = await usage30d(chain, programs, latest);
+    programs = await verifiedNames(chain, programs);
+    const ranked = rankPrograms(programs);
+    ranked.forEach((p, i) => { p.usageRank = i + 1; });
+    const summary = summarize(programs, extensions.length);
+    chainResults.push({
+      id: chain.id, name: chain.name, chainId: chain.chainId, explorer: chain.explorer,
+      latestBlock: latest, stylusVersion, expiryDays, keepaliveDays,
+      activationCount: activations.length, ...summary,
+      keepaliveCost: keepaliveCost(programs, price),
+      top10: ranked.slice(0, 10).map((p) => ({
+        program: p.program, verifiedName: p.verifiedName, status: p.status,
+        version: p.version, events30d: p.events30d, txs30d: p.txs30d,
+        balanceEth: p.balanceEth, expiresAt: p.expiresAt,
+      })),
+    });
+    allPrograms.push(...programs);
+    console.log(`${chain.name}: ${programs.length} programs, ${summary.activeCount} active, ${summary.needsUpgradeCount} needs upgrade`);
+  }
+  const totalExtensions = chainResults.reduce((n, c) => n + c.extensionCount, 0);
+  const one = chainResults.find((c) => c.id === "one");
   const payload = {
-    generatedAt: new Date().toISOString(), chain: "Arbitrum One", latestBlock: latest,
-    stylusVersion, expiryDays, keepaliveDays,
-    activationCount: activations.length, extensionCount: extensions.length,
-    ...summarize(programs, extensions.length),
-    programs,
+    generatedAt, ethPriceUsd: price,
+    chain: "Arbitrum One", latestBlock: one.latestBlock,
+    stylusVersion: one.stylusVersion, expiryDays: one.expiryDays, keepaliveDays: one.keepaliveDays,
+    activationCount: chainResults.reduce((n, c) => n + c.activationCount, 0),
+    ...summarize(allPrograms, totalExtensions),
+    // Biggest risk: a stylusVersion bump flips every active program to
+    // needs upgrade overnight, exactly like version 2 programs today.
+    versionRisk: {
+      currentVersion: one.stylusVersion,
+      nextVersion: one.stylusVersion + 1,
+      activeAtRisk: summarize(allPrograms, totalExtensions).activeCount,
+      note: "Watch chain parameter changes and Arbitrum forum governance. A version bump is the best reason to contact teams.",
+    },
+    keepaliveCost: keepaliveCost(allPrograms, price),
+    chains: chainResults,
+    programs: allPrograms,
   };
+  const outPath = new URL("../public/data.json", import.meta.url).pathname;
   writeFileSync(outPath, JSON.stringify(payload, null, 2));
-  console.log(`wrote ${outPath}: ${programs.length} programs`);
+  // Static no-account alerts for programs with an expiry date.
+  const alertsDir = new URL("../public/alerts/", import.meta.url).pathname;
+  mkdirSync(alertsDir, { recursive: true });
+  let alertCount = 0;
+  for (const p of allPrograms) {
+    const ics = icsFor(p, generatedAt);
+    if (!ics) continue;
+    writeFileSync(`${alertsDir}${p.program}.ics`, ics);
+    writeFileSync(`${alertsDir}${p.program}.rss`, rssFor(p, generatedAt));
+    alertCount++;
+  }
+  console.log(`wrote ${outPath}: ${allPrograms.length} programs, ${alertCount} alert pairs, ETH ${price}`);
 }
