@@ -173,5 +173,25 @@ await page.waitForSelector("tbody tr td a");
 if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light") throw new Error("persisted light theme not restored after reload");
 await page.click("#theme-toggle");
 await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+// Mobile: no horizontal page scroll or wobble. The wide table may scroll
+// inside its wrapper only; nothing outside it may exceed the viewport.
+for (const width of [320, 360, 390]) {
+  await page.setViewportSize({ width, height: 800 });
+  await page.waitForTimeout(150);
+  const mobile = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const offenders = [];
+    document.querySelectorAll("*").forEach((el) => {
+      if (el.closest(".tablewrap") && !el.classList.contains("tablewrap")) return;
+      const r = el.getBoundingClientRect();
+      if (r.width && (r.right > vw + 0.5 || r.left < -0.5)) offenders.push(el.tagName + "." + String(el.className).slice(0, 40));
+    });
+    return { vw, scrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth, offenders };
+  });
+  if (mobile.scrollWidth > mobile.vw || mobile.bodyScrollWidth > mobile.vw) {
+    throw new Error(`horizontal page scroll at ${width}px: scrollWidth ${mobile.scrollWidth}/${mobile.bodyScrollWidth} > viewport ${mobile.vw}`);
+  }
+  if (mobile.offenders.length) throw new Error(`elements overflow viewport at ${width}px: ${mobile.offenders.join(", ")}`);
+}
 await browser.close(); server.close();
-console.log("smoke ok: 3 rows, usage rank, risk banner, cost cents, alerts, Nova, search, groups, UTC, keepalive wallet flow, cast commands, theme toggle persisted, axe clean both themes");
+console.log("smoke ok: 3 rows, usage rank, risk banner, cost cents, alerts, Nova, search, groups, UTC, keepalive wallet flow, cast commands, theme toggle persisted, axe clean both themes, no mobile horizontal scroll");

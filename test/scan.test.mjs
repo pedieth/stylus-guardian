@@ -80,9 +80,13 @@ test("dashboard explains needs upgrade, screening, extensions and UTC dates", ()
 
 test("dashboard text has no underscore or em dash", () => {
   const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
-  const visible = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
+  const visible = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<(meta|link)[^>]*>/g, "");
   assert.ok(!visible.includes("_"), "underscore in visible text");
   assert.ok(!visible.includes("—"), "em dash in visible text");
+  const shareText = [...html.matchAll(/<meta (?:property="og:|name="twitter:)(?:title|description)" content="([^"]*)">/g)].map((m) => m[1]).join(" ");
+  assert.ok(shareText.length > 0, "share title and description present");
+  assert.ok(!shareText.includes("_") && !shareText.includes("—"), "underscore or em dash in share text");
+  assert.ok(html.includes('property="og:image" content="https://pedieth.github.io/stylus-guardian/public/og.png"'), "og image set");
 });
 
 test("keepaliveCost shows cents", () => {
