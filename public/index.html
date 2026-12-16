@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stylus Guardian - Arbitrum Stylus expiry watch</title>
 <meta name="description" content="Public watch list for Arbitrum Stylus programs: activation, expiry countdown and keepalive status, read live from the ArbWasm precompile.">
+<link rel="icon" type="image/webp" href="logo.webp">
 <style>
 :root{--bg:#070d18;--card:#101a2e;--card2:#0d1626;--text:#eef3fb;--muted:#b9c8de;--accent:#6db3ff;--ok:#34d399;--warn:#fbbf24;--crit:#fb7185;--border:#223354;--radius:16px;--shadow:0 12px 32px rgba(0,0,0,.35)}
 *{box-sizing:border-box}
@@ -12,7 +13,9 @@ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;bac
 main{max-width:1020px;margin:0 auto;padding:28px 18px 64px}
 .hero{padding:10px 2px 22px}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;color:var(--accent);background:rgba(109,179,255,.08);font-size:.82rem;font-weight:600;letter-spacing:.02em}
-h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;margin:16px 0 12px;letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:14px;margin:16px 0 12px}
+.brand img{width:40px;height:40px;border-radius:12px;flex:none}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;margin:0;letter-spacing:-.02em}
 h1 .grad{background:linear-gradient(90deg,#8ec5ff,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{font-size:1.2rem;margin:0 0 10px;display:flex;align-items:center;gap:10px}
 .sub{color:var(--muted);margin:0;max-width:68ch}
@@ -72,7 +75,7 @@ svg.ic{width:20px;height:20px;flex:none}
 <main>
 <header class="hero">
 <span class="badge"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Arbitrum One and Nova</span>
-<h1>Stylus <span class="grad">Guardian</span></h1>
+<div class="brand"><img src="logo.webp" width="40" height="40" alt="Stylus Guardian logo"><h1>Stylus <span class="grad">Guardian</span></h1></div>
 <p class="sub">Public expiry watch for Arbitrum Stylus programs. New activations are paused since 2 October 2026, and activated programs expire after 365 days unless kept alive. Every program found on Arbitrum One and Nova is listed with its live countdown and usage, read from the ArbWasm precompile. All dates are shown in UTC.</p>
 <p class="updated"><span class="dot" aria-hidden="true"></span><span id="updated">Loading live data...</span></p>
 </header>
