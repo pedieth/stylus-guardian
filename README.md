@@ -18,15 +18,6 @@ Keepalive cost: median data fee 0.000087 ETH, about 12.3 cents at an ETH price o
 
 Proof, 16 December 2026, full census in PROOF.md: all 416 version 2 programs on Arbitrum One revert ProgramNeedsUpgrade(2, 3) on every direct call, programTimeLeft, programVersion and simulated keepalive, with zero logs emitted by any of them since the version 3 upgrade at block 496578581 on 20 August 2026. The honest correction matters: 120 had already expired before the upgrade, 85 would have expired by today anyway, and only 211 would still be inside their expiry window now. In the 30 days before the upgrade only 6 of the 416 emitted any logs. Most look like tests or abandoned deployments, not live products.
 
-## Who pays, rethought
-
-With 66 live programs and near zero usage, team subscription revenue is too thin to be the plan. The two realistic payers are different:
-
-1. Public goods funding from the Arbitrum ecosystem. A free, open, verifiable census of Stylus program health is ecosystem infrastructure: it tells the DAO, the Foundation and every team exactly what is alive, what is off, and what expires next, with cast commands so nobody has to trust the dashboard. Note the honest constraint: the D.A.O. Grant Program closed in March 2026 and no general builder grant is open right now, so this is a when-it-reopens or forum-proposal path, not money today. A Stylus Manager grant already funded caching, activation and tracking for contract owners, so Guardian must not rebuild that. The gap it leaves is the public, independent, all-programs view plus version and gate readiness, which an owner tool does not publish.
-2. Auditors at the activation gate. When permissioned activation reopens, Arbitrum Security Program auditors must run limited audits on each program, checking standard toolchain builds and hand-crafted WASM denial of service risk. A screening evidence pack that pre-checks known WASM denial of service patterns, codehash and source matching, and expiry state saves auditor time on every submission. Screening is triage for auditors, never a claim that a program is safe, and the auditor still decides.
-
-Teams still matter as users, not as the revenue base: the Keepalive button in the dashboard lets anyone, including a project's users, pay the few-cent fee to extend a live program, with no backend. Version 2 rows show the cast verification command only, because keepalive cannot help them.
-
 ## How it works
 
 - Scanner (`src/scan.mjs`) reads `ProgramActivated` and `ProgramLifetimeExtended` events from the ArbWasm precompile at `0x0000000000000000000000000000000000000071` on Arbitrum One and Nova through public RPCs, in resumable chunks with per-chain checkpoint files. Nova official RPC caps log search at 2000 blocks, so Nova uses a public RPC with a 50000 block range.
@@ -46,14 +37,6 @@ node src/scan.mjs
 node src/proof.mjs
 node --test test/scan.test.mjs test/proof.test.mjs
 ```
-
-## Demand test plan
-
-1. Publish the free expiry list with the version 2 explanation, codehash grouping and the PROOF.md census. The data report is the credibility asset for both payer paths.
-2. Teams: contact 10 through clean doors only, public email or GitHub. Start with the one program with real usage, then version 2 teams that were alive at the upgrade. No X or Telegram outreach. A stylusVersion bump announcement is the best contact trigger.
-3. Auditors: offer the screening evidence pack to Arbitrum Security Program firms through their public contact doors, framed as pre-audit triage that saves review time when the gate reopens. Success means 2 firms reply asking for a sample pack, or 1 firm agrees to trial it on a submission.
-4. Public goods: when a general Arbitrum grant program reopens, or through a forum proposal if the census gains traction, apply with the live dashboard, the proof report and download counts as usage evidence. Do not apply to closed programs.
-5. Overall success means any one payer path produces a reply that asks for more, a trial, or payment. Zero replies may mean timing, since the earliest active expiry is 20 August 2027 and the activation gate is still closed, so retest closer to reopening before calling the idea dead.
 
 ## Sources
 
