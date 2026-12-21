@@ -117,6 +117,14 @@ td[data-label]::before{content:attr(data-label);display:block;color:var(--muted)
 <div class="stats" id="stats" aria-live="polite"></div>
 <div class="strip" id="strip"></div>
 
+<div class="callout" id="stale-banner" hidden><h2>Data may be stale</h2><p id="stale-text"></p></div>
+
+<div class="callout" id="next-expiry">
+<h2>Next expiries</h2>
+<p>The active programs closest to expiry, soonest first. Owners: call keepalive before the date, it costs a few cents.</p>
+<ol id="next-expiry-list"></ol>
+</div>
+
 <div class="callout risk" id="version-risk">
 <h2>Biggest risk: the next Stylus version</h2>
 <p id="risk-text">Loading...</p>
@@ -332,6 +340,10 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  document.getElementById('extension-note').textContent='Only '+extensions+' lifetime extension has ever been recorded on chain. Almost nobody calls keepalive, which is both a sign of need and a sign that teams may not know.';
  document.getElementById('screening-text').textContent='This matters most for version 2 teams: '+needsUpgrade.length+' version 2 programs across '+upgradeGroups.length+' unique codehashes must pass the review gate when permissioned activation reopens, compared with '+active.length+' active programs.';
  document.getElementById('group-note').textContent='Grouping by codehash shows the real team count better than program count: '+programs.length+' programs share '+uniqueCodehashes+' unique codehashes. The '+active.length+' active programs cover '+activeGroups.length+' unique codehashes, and the '+needsUpgrade.length+' version 2 programs cover '+upgradeGroups.length+'.';
+ const staleMs=Date.parse(d.generatedAt||'');
+ if(!Number.isFinite(staleMs)||Date.now()-staleMs>48*3600000){document.getElementById('stale-banner').hidden=false;document.getElementById('stale-text').textContent='This data was generated '+(Number.isFinite(staleMs)?fmtDateTime(d.generatedAt):'on an unknown date')+' UTC and the daily scan may have failed since. Treat counts as a dated snapshot, not live.';}
+ const nextList=(d.nextExpiries&&d.nextExpiries.length?d.nextExpiries:active.filter(p=>p.expiresAt).sort((a,b)=>a.expiresAt.localeCompare(b.expiresAt)).slice(0,10).map(p=>({program:p.program,chain:p.chain,expiresAt:p.expiresAt,daysLeft:Math.floor((Date.parse(p.expiresAt)-Date.now())/86400000)})));
+ document.getElementById('next-expiry-list').innerHTML=nextList.map(p=>'<li><span class="mono">'+p.program+'</span> '+(p.chain||'Arbitrum One')+', expires '+fmtDate(p.expiresAt)+' UTC, '+p.daysLeft+' days left</li>').join('')||'<li>No active expiry date is available yet.</li>';
  foot.textContent='Last updated '+fmtDateTime(d.generatedAt)+'. Scan runs daily. All dates on this page are UTC. Expiry window '+d.expiryDays+' days, keepalive age '+d.keepaliveDays+' days. Activations seen: '+d.activationCount+'. Independent project, not affiliated with Offchain Labs or the Arbitrum Foundation.';
  render();
 }).catch(()=>{rows.innerHTML='<tr><td colspan="7">Data could not be loaded.</td></tr>';groupRows.innerHTML='<tr><td colspan="5">Data could not be loaded.</td></tr>'});
