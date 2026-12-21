@@ -182,3 +182,91 @@ test("usage30d queries only live program addresses", async () => {
   ], 299, async (method, params) => { seen = params[0].address; return []; });
   assert.deepEqual(seen, ["0xaaa"]);
 });
+
+import { senderSummary, activationSenders, validSender } from "../src/scan.mjs";
+
+const addr = (n) => "0x" + n.toString(16).padStart(40, "0");
+
+test("senderSummary counts unique senders per status, unknown stays unknown", () => {
+  const out = senderSummary([
+    { status: "active", activationSender: addr(1) },
+    { status: "warning", activationSender: addr(1).toUpperCase().replace("0X", "0x") },
+    { status: "active", activationSender: addr(2) },
+    { status: "needs upgrade", activationSender: addr(1) },
+    { status: "needs upgrade", activationSender: addr(3) },
+    { status: "needs upgrade", activationSender: null },
+    { status: "expired", activationSender: "not an address" },
+    { status: "needs upgrade" },
+  ]);
+  assert.deepEqual(out, {
+    senderCount: 3, activeSenderCount: 2, needsUpgradeSenderCount: 2,
+    unknownSenderCount: 3, largestSenderPrograms: 3,
+  });
+  assert.deepEqual(senderSummary([]), {
+    senderCount: 0, activeSenderCount: 0, needsUpgradeSenderCount: 0,
+    unknownSenderCount: 0, largestSenderPrograms: 0,
+  });
+  assert.equal(validSender("0x123"), null);
+  assert.equal(validSender(42), null);
+  assert.equal(validSender(addr(9).toUpperCase().replace("0X", "0x")), addr(9));
+});
+
+test("activationSenders uses cache, fetches only missing in batches of five", async () => {
+  const hashes = Array.from({ length: 12 }, (_, i) => "0xtx" + i);
+  const cache = { "0xtx0": addr(1), "0xtx1": "garbage" };
+  const batchSizes = [];
+  const out = await activationSenders({ id: "one" }, [...hashes, "0xtx2", null, ""], cache, async (calls) => {
+    batchSizes.push(calls.length);
+    return calls.map((c, id) => ({ id, result: { from: addr(100 + id), hash: c[1][0] } }));
+  });
+  assert.deepEqual(batchSizes, [5, 5, 1]);
+  assert.equal(out["0xtx0"], addr(1));
+  assert.equal(validSender(out["0xtx11"]), out["0xtx11"]);
+  assert.equal(cache["0xtx2"], undefined, "input cache not mutated");
+});
+
+test("activationSenders failure and malformed results stay unknown, never throw", async () => {
+  const out = await activationSenders({ id: "one" }, ["0xa", "0xb", "0xc"], {}, async (calls) => {
+    if (calls.length > 1) throw new Error("Too Many Requests");
+    return [{ id: 0, result: { from: "0xzz", hash: calls[0][1][0] } }];
+  });
+  assert.deepEqual(out, {});
+  const partial = await activationSenders({ id: "one" }, ["0xa", "0xb"], {}, async () => [
+    { id: 0, result: { from: addr(7), hash: "0xa" } },
+    { id: 1, result: null },
+    { id: 99, result: { from: addr(8), hash: "0xb" } },
+  ]);
+  assert.deepEqual(partial, { "0xa": addr(7) });
+});
+
+test("dashboard labels senders honestly and search covers sender", () => {
+  const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  for (const phrase of [
+    "Programs are not teams",
+    "A sender is not proof of a team",
+    "Search by program, codehash or activation sender",
+    "activationSender",
+    "Activation senders",
+    "Codehash grouping shows shared code, not team count",
+  ]) assert.ok(html.includes(phrase), `missing dashboard phrase: ${phrase}`);
+  assert.ok(!html.includes("real team count better"), "old codehash team claim removed");
+});
+
+test("activationSenders circuit breaker stops after three failed batches", async () => {
+  let calls = 0;
+  const hashes = Array.from({ length: 50 }, (_, i) => "0xtx" + i);
+  const out = await activationSenders({ id: "one" }, hashes, {}, async () => {
+    calls++;
+    throw new Error("rpc down");
+  });
+  assert.equal(calls, 3);
+  assert.deepEqual(out, {});
+});
+
+test("activationSenders rejects a batch item whose hash does not match", async () => {
+  const out = await activationSenders({ id: "one" }, ["0xa", "0xb"], {}, async () => [
+    { id: 0, result: { from: addr(7), hash: "0xb" } },
+    { id: 1, result: { from: addr(8), hash: "0xa" } },
+  ]);
+  assert.deepEqual(out, {}, "swapped ids stay unknown, never misassigned");
+});

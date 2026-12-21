@@ -16,10 +16,11 @@ const fixture = {
   versionRisk: { currentVersion: 3, nextVersion: 4, activeAtRisk: 2 },
   keepaliveCost: { medianDataFeeEth: 0.00009, ethPriceUsd: 1400, medianCostUsd: 0.126, medianCostCents: 12.6 },
   chains: [{ id: "one" }, { id: "nova" }],
+  senders: { senderCount: 2, activeSenderCount: 1, needsUpgradeSenderCount: 1, unknownSenderCount: 0, largestSenderPrograms: 2 },
   programs: [
-    { program: "0x1111111111111111111111111111111111111111", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 21390545, expiresAt: "2027-08-20T18:59:55.000Z", status: "active", chain: "Arbitrum One", events30d: 50, balanceEth: 1.5, verifiedName: "BusyProgram", dataFeeWei: "90000000000000" },
-    { program: "0x3333333333333333333333333333333333333333", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 22000000, expiresAt: "2027-08-27T00:00:00.000Z", status: "active", chain: "Arbitrum Nova", events30d: 2, balanceEth: 0, verifiedName: null, dataFeeWei: "80000000000000" },
-    { program: "0x2222222222222222222222222222222222222222", codeHash: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", version: 2, timeLeftSeconds: null, expiresAt: null, status: "needs upgrade", chain: "Arbitrum One", events30d: 0, balanceEth: 0, verifiedName: null, dataFeeWei: "70000000000000" },
+    { program: "0x1111111111111111111111111111111111111111", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 21390545, expiresAt: "2027-08-20T18:59:55.000Z", status: "active", chain: "Arbitrum One", activationSender: "0x4444444444444444444444444444444444444444", events30d: 50, balanceEth: 1.5, verifiedName: "BusyProgram", dataFeeWei: "90000000000000" },
+    { program: "0x3333333333333333333333333333333333333333", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 22000000, expiresAt: "2027-08-27T00:00:00.000Z", status: "active", chain: "Arbitrum Nova", activationSender: "0x4444444444444444444444444444444444444444", events30d: 2, balanceEth: 0, verifiedName: null, dataFeeWei: "80000000000000" },
+    { program: "0x2222222222222222222222222222222222222222", codeHash: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", version: 2, timeLeftSeconds: null, expiresAt: null, status: "needs upgrade", chain: "Arbitrum One", activationSender: "0x5555555555555555555555555555555555555555", events30d: 0, balanceEth: 0, verifiedName: null, dataFeeWei: "70000000000000" },
   ],
 };
 
@@ -71,6 +72,9 @@ for (const phrase of [
   "Verify with cast",
   "off, keepalive cannot help",
   "Do not trust this dashboard blindly",
+  "Programs are not teams: 3 programs were activated by 2 activation senders",
+  "A sender is not proof of a team",
+  "2 Activation senders",
 ]) {
   if (!bodyText.includes(phrase)) throw new Error(`missing dashboard text: ${phrase}`);
 }
@@ -81,6 +85,8 @@ await page.fill("#search", "2222");
 await page.waitForFunction(() => document.querySelectorAll("#rows tr").length === 1);
 await page.fill("#search", "bbbb");
 await page.waitForFunction(() => document.querySelectorAll("#rows tr").length === 1);
+await page.fill("#search", "4444");
+await page.waitForFunction(() => document.querySelectorAll("#rows tr").length === 2);
 await page.fill("#search", "");
 await page.waitForFunction(() => document.querySelectorAll("#rows tr").length === 3);
 await page.click("#view-groups");
@@ -95,6 +101,21 @@ await page.click("#view-programs");
 // Cast command is rendered per row and names the exact check.
 const castText = await page.locator("#rows").textContent();
 if (!castText.includes("cast call 0x0000000000000000000000000000000000000071")) throw new Error("cast check command missing");
+// Alert files are generated in the browser, so no alerts folder needs
+// hosting. Clicking Calendar and RSS must download real files.
+if (await page.locator("a[href^='alerts/']").count()) throw new Error("stale alerts folder links still rendered");
+for (const [kind, needle] of [["ics", "BEGIN:VCALENDAR"], ["rss", "<rss version=\"2.0\">"]]) {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click(`[data-alert='${kind}'][data-program='0x1111111111111111111111111111111111111111']`),
+  ]);
+  if (!download.suggestedFilename().endsWith("." + kind)) throw new Error(`alert download filename wrong: ${download.suggestedFilename()}`);
+  const path = await download.path();
+  const content = readFileSync(path, "utf8");
+  if (!content.includes(needle)) throw new Error(`${kind} download missing ${needle}`);
+  if (!content.includes("0x1111111111111111111111111111111111111111")) throw new Error(`${kind} download missing program address`);
+  if (kind === "ics" && !content.includes("DTSTART:20270721T185955Z")) throw new Error("ics 30 day warning date wrong");
+}
 // Wallet mock: simulation reverts InsufficientValue with the fee, then the
 // button must estimate gas and send codehashKeepalive with fee plus 20
 // percent buffer. Wallets nest revert data differently, so cover all three

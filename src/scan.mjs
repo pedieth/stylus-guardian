@@ -216,7 +216,7 @@ const callUint = async (chain, selector, argAddress) => {
 export async function scanChain(chain, { checkpointPath, onProgress } = {}) {
   const latest = Number(BigInt(await rpc(chain, "eth_blockNumber", [])));
   const start = chain.fromBlock ?? Math.max(0, latest - chain.lookbackBlocks);
-  let state = { nextBlock: start, activations: [], extensions: [] };
+  let state = { nextBlock: start, activations: [], extensions: [], senders: {} };
   if (checkpointPath && existsSync(checkpointPath)) {
     state = JSON.parse(readFileSync(checkpointPath, "utf8"));
   }
@@ -342,6 +342,73 @@ export function nextExpiries(programs, nowMs = Date.now(), limit = 10) {
     }));
 }
 
+// Programs are not teams. The sender of the latest activation
+// transaction groups programs by who activated them, which is the
+// outreach and screening list size. A sender is not proof of a team:
+// one team can use many wallets and one wallet can activate for
+// others, so counts are always labelled activation senders.
+const ADDRESS_RE = /^0x[0-9a-f]{40}$/;
+export const validSender = (s) =>
+  typeof s === "string" && ADDRESS_RE.test(s.toLowerCase()) ? s.toLowerCase() : null;
+
+export function senderSummary(programs) {
+  const count = (list) => new Set(list.map((p) => validSender(p.activationSender)).filter(Boolean)).size;
+  const active = programs.filter((p) => ["active", "warning", "critical"].includes(p.status));
+  const needsUpgrade = programs.filter((p) => p.status === "needs upgrade");
+  const bySender = new Map();
+  for (const p of programs) {
+    const sender = validSender(p.activationSender);
+    if (sender) bySender.set(sender, (bySender.get(sender) || 0) + 1);
+  }
+  return {
+    senderCount: count(programs),
+    activeSenderCount: count(active),
+    needsUpgradeSenderCount: count(needsUpgrade),
+    unknownSenderCount: programs.filter((p) => !validSender(p.activationSender)).length,
+    largestSenderPrograms: bySender.size ? Math.max(...bySender.values()) : 0,
+  };
+}
+
+// Sender per activation transaction, cached in the checkpoint file.
+// A transaction sender never changes, so each hash is fetched once
+// ever; the daily scan then makes no extra RPC calls while
+// activations are paused. Batch size 5: larger transaction batches
+// were truncated by the public RPC on 21 Dec 2026. A failed batch
+// leaves those senders unknown for this run and retries next run;
+// unknown is published as unknown, never guessed, and a sender
+// lookup failure must not break the expiry scan itself.
+export async function activationSenders(chain, txHashes, cache = {}, batchFn) {
+  const senders = { ...cache };
+  const missing = [...new Set(txHashes.filter((h) => typeof h === "string" && h && !validSender(senders[h])))];
+  const call = batchFn || ((calls) => rpcBatch(chain, calls));
+  let failedBatches = 0;
+  for (let i = 0; i < missing.length; i += 5) {
+    const chunk = missing.slice(i, i + 5);
+    try {
+      const out = await call(chunk.map((h) => ["eth_getTransactionByHash", [h]]));
+      for (const item of out) {
+        const sender = validSender(item?.result?.from);
+        const hash = chunk[item.id];
+        // Accept only when the returned transaction hash matches the
+        // requested one. A batch response with a wrong or duplicated
+        // id must leave the sender unknown, never misassign it.
+        if (sender && hash && item.result.hash?.toLowerCase() === hash.toLowerCase()) {
+          senders[hash] = sender;
+        }
+      }
+      failedBatches = 0;
+    } catch (e) {
+      failedBatches++;
+      console.log(`activationSenders ${chain.id} batch at ${i} failed, senders stay unknown this run: ${e.message}`);
+      // Circuit breaker: a dead RPC must not stall the expiry scan
+      // through hundreds of retrying batches. The rest stay unknown
+      // and are retried on the next daily run.
+      if (failedBatches >= 3) break;
+    }
+  }
+  return senders;
+}
+
 // Stale guard: daily scan data older than 48 hours is not fresh.
 export function isStale(generatedAt, nowMs = Date.now()) {
   const t = Date.parse(generatedAt || "");
@@ -384,16 +451,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (chain.id === "one" && !existsSync(checkpointPath) && existsSync(legacy)) {
       writeFileSync(checkpointPath, readFileSync(legacy));
     }
-    const { activations, extensions, latest } = await scanChain(chain, {
+    const scanned = await scanChain(chain, {
       checkpointPath,
       onProgress: (id, hi, lat, n) => console.log(`${id} block ${hi}/${lat} activations ${n}`),
     });
+    const { activations, extensions, latest } = scanned;
     const [stylusVersion, expiryDays, keepaliveDays] = await Promise.all([
       callUint(chain, SELECTORS.stylusVersion),
       callUint(chain, SELECTORS.expiryDays),
       callUint(chain, SELECTORS.keepaliveDays),
     ]);
     let programs = await enrich(chain, activations);
+    const senders = await activationSenders(chain, programs.map((p) => p.txHash), scanned.senders || {});
+    for (const p of programs) p.activationSender = validSender(senders[p.txHash]);
+    // Persist the sender cache in the checkpoint the workflow commits.
+    const { latest: _latest, ...checkpointState } = scanned;
+    writeFileSync(checkpointPath, JSON.stringify({ ...checkpointState, senders }));
     programs = await usage30d(chain, programs, latest);
     programs = await verifiedNames(chain, programs);
     const ranked = rankPrograms(programs);
@@ -403,6 +476,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       id: chain.id, name: chain.name, chainId: chain.chainId, explorer: chain.explorer,
       latestBlock: latest, stylusVersion, expiryDays, keepaliveDays,
       activationCount: activations.length, ...summary,
+      senders: senderSummary(programs),
       keepaliveCost: keepaliveCost(programs, price),
       top10: ranked.slice(0, 10).map((p) => ({
         program: p.program, verifiedName: p.verifiedName, status: p.status,
@@ -430,6 +504,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       note: "Watch chain parameter changes and Arbitrum forum governance. A version bump is the best reason to contact teams.",
     },
     keepaliveCost: keepaliveCost(allPrograms, price),
+    senders: senderSummary(allPrograms),
     nextExpiries: nextExpiries(allPrograms),
     chains: chainResults,
     programs: allPrograms,
