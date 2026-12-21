@@ -141,11 +141,12 @@ td[data-label]::before{content:attr(data-label);display:block;color:var(--muted)
 <h2>Activation gate and planned screening pack</h2>
 <p id="screening-text">This matters most for version 2 teams. Their programs must pass the review gate when permissioned activation reopens.</p>
 <p>When permissioned activation reopens, new and upgraded programs will need auditor review before the Foundation multisig permits activation. Version 2 programs have no path back until the Stylus Activation Contract AIP passes. Section 4 of that AIP sets the reactivation process. Read it in the <a href="https://forum.arbitrum.foundation/t/constitutional-aip-stylus-activation-contract/31605">AIP thread on the Arbitrum forum</a>.</p>
+<p id="sender-text">Programs are not teams. Counting activation senders gives the real outreach and screening list size.</p>
 <p>A screening pack is planned. It would check known WASM denial of service patterns before auditor review, record the evidence in one place, and plan expiry and keepalive once a program is reactivated. Screening is triage for auditors only. It is never a claim that a program is safe.</p>
 </div>
 
 <div class="toolbar">
-<label for="search">Search by program address or codehash</label>
+<label for="search">Search by program, codehash or activation sender</label>
 <div class="searchwrap"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input id="search" type="search" placeholder="0x..." autocomplete="off"></div>
 <div class="views" role="group" aria-label="Choose view">
 <button type="button" id="view-programs" aria-pressed="true">Programs</button>
@@ -198,7 +199,7 @@ function fmtDateTime(iso){return iso?utcDateTime.format(new Date(iso))+' UTC':'u
 function fmtLeft(s){if(s===null||s===undefined)return 'unknown';if(s<=0)return 'expired';const d=Math.floor(s/86400);return d>=1?d+' days':Math.floor(s/3600)+' hours'}
 function shortHash(h){return h?h.slice(0,10)+'...'+h.slice(-6):'unknown'}
 function statusClass(s){return s.replace(/ /g,'-')}
-function matches(p,q){return !q||p.program.toLowerCase().includes(q)||(p.codeHash||'').toLowerCase().includes(q)}
+function matches(p,q){return !q||p.program.toLowerCase().includes(q)||(p.codeHash||'').toLowerCase().includes(q)||(p.activationSender||'').toLowerCase().includes(q)}
 function groupByCodehash(list){
  const map=new Map();
  for(const p of list){
@@ -320,6 +321,11 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  const activeGroups=groupByCodehash(active);
  const upgradeGroups=groupByCodehash(needsUpgrade);
  const uniqueCodehashes=d.uniqueCodehashCount??groups.length;
+ const senderOf=list=>new Set(list.map(p=>(p.activationSender||'').toLowerCase()).filter(Boolean)).size;
+ const senderCount=d.senders?.senderCount??senderOf(programs);
+ const activeSenderCount=d.senders?.activeSenderCount??senderOf(active);
+ const upgradeSenderCount=d.senders?.needsUpgradeSenderCount??senderOf(needsUpgrade);
+ const unknownSenderCount=d.senders?.unknownSenderCount??programs.filter(p=>!p.activationSender).length;
  const extensions=d.extensionCount??0;
  const earliest=d.earliestActiveExpiry||active.filter(p=>p.expiresAt).map(p=>p.expiresAt).sort()[0]||null;
  const daysToEarliest=earliest?Math.max(0,Math.round((new Date(earliest)-Date.now())/86400000)):null;
@@ -330,7 +336,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   ['on','activity',active.length,'Active'],
   ['warn','clock',extensions,'Lifetime extensions ever']
  ].map(x=>'<div class="stat '+x[0]+'"><div class="icon">'+ICONS[x[1]]+'</div><b>'+x[2]+'</b><span>'+x[3]+'</span></div>').join('');
- document.getElementById('strip').innerHTML='<span class="chip"><b>'+uniqueCodehashes+'</b> Unique codehashes</span><span class="chip">Stylus version <b>'+d.stylusVersion+'</b></span><span class="chip"><b>'+((d.chains||[]).length||1)+'</b> Chains scanned</span>';
+ document.getElementById('strip').innerHTML='<span class="chip"><b>'+uniqueCodehashes+'</b> Unique codehashes</span><span class="chip">Stylus version <b>'+d.stylusVersion+'</b></span><span class="chip"><b>'+((d.chains||[]).length||1)+'</b> Chains scanned</span>'+(senderCount?'<span class="chip"><b>'+senderCount+'</b> Activation senders</span>':'');
  const risk=d.versionRisk||{currentVersion:d.stylusVersion,nextVersion:d.stylusVersion+1,activeAtRisk:active.length};
  document.getElementById('risk-text').textContent='If the chain moves to Stylus version '+risk.nextVersion+', all '+risk.activeAtRisk+' active programs become needs upgrade overnight and stop running, exactly like the version 2 programs today. We watch chain parameter changes and Arbitrum forum governance, because that news is the best reason to contact teams.';
  const cost=d.keepaliveCost;
@@ -339,7 +345,8 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  document.getElementById('expiry-note').textContent=earliest?('The earliest active expiry is '+fmtDateTime(earliest)+', about '+daysToEarliest+' days away. Keepalive for active programs is not urgent yet. If teams do not reply now, timing may be the reason, not the idea.'):'No active expiry date is available yet.';
  document.getElementById('extension-note').textContent='Only '+extensions+' lifetime extension has ever been recorded on chain. Almost nobody calls keepalive, which is both a sign of need and a sign that teams may not know.';
  document.getElementById('screening-text').textContent='This matters most for version 2 teams: '+needsUpgrade.length+' version 2 programs across '+upgradeGroups.length+' unique codehashes must pass the review gate when permissioned activation reopens, compared with '+active.length+' active programs.';
- document.getElementById('group-note').textContent='Grouping by codehash shows the real team count better than program count: '+programs.length+' programs share '+uniqueCodehashes+' unique codehashes. The '+active.length+' active programs cover '+activeGroups.length+' unique codehashes, and the '+needsUpgrade.length+' version 2 programs cover '+upgradeGroups.length+'.';
+ document.getElementById('sender-text').textContent=senderCount?('Programs are not teams: '+programs.length+' programs were activated by '+senderCount+' activation senders. The '+active.length+' active programs came from '+activeSenderCount+' senders, and the '+needsUpgrade.length+' version 2 programs from '+upgradeSenderCount+' senders, so the screening and outreach list is far smaller than the program count. A sender is not proof of a team, since one team can use many wallets and one wallet can activate for others.'+(unknownSenderCount?' Sender lookup is still unknown for '+unknownSenderCount+' programs.':'')):'Programs are not teams. Activation sender counts appear here after the next daily scan.';
+ document.getElementById('group-note').textContent='Codehash grouping shows shared code, not team count: '+programs.length+' programs share '+uniqueCodehashes+' unique codehashes. The '+active.length+' active programs cover '+activeGroups.length+' unique codehashes, and the '+needsUpgrade.length+' version 2 programs cover '+upgradeGroups.length+'.'+(senderCount?' Activation senders are the closer team signal: '+senderCount+' senders for all programs. Search a sender address to list every program it activated.':'');
  const staleMs=Date.parse(d.generatedAt||'');
  if(!Number.isFinite(staleMs)||Date.now()-staleMs>48*3600000){document.getElementById('stale-banner').hidden=false;document.getElementById('stale-text').textContent='This data was generated '+(Number.isFinite(staleMs)?fmtDateTime(d.generatedAt):'on an unknown date')+' UTC and the daily scan may have failed since. Treat counts as a dated snapshot, not live.';}
  const nextList=(d.nextExpiries&&d.nextExpiries.length?d.nextExpiries:active.filter(p=>p.expiresAt).sort((a,b)=>a.expiresAt.localeCompare(b.expiresAt)).slice(0,10).map(p=>({program:p.program,chain:p.chain,expiresAt:p.expiresAt,daysLeft:Math.floor((Date.parse(p.expiresAt)-Date.now())/86400000)})));
