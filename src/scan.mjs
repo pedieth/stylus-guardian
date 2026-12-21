@@ -178,9 +178,10 @@ async function rpc(chain, method, params, tries = 6) {
         method: "POST",
         headers: { "content-type": "application/json", "user-agent": "stylus-guardian" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        signal: AbortSignal.timeout(30000),
       });
       const json = await res.json();
-      if (json.error) throw new Error(json.error.message || "rpc error");
+      if (json.error) throw new Error(`rpc ${method} on ${chain.id}: ${json.error.message || "rpc error"}`);
       return json.result;
     } catch (e) {
       if (i === tries - 1) throw e;
@@ -196,13 +197,14 @@ async function rpcBatch(chain, calls) {
         method: "POST",
         headers: { "content-type": "application/json", "user-agent": "stylus-guardian" },
         body: JSON.stringify(calls.map((c, i) => ({ jsonrpc: "2.0", id: i, method: c[0], params: c[1] }))),
+        signal: AbortSignal.timeout(30000),
       });
       const out = await res.json();
       if (Array.isArray(out)) return out.sort((a, b) => a.id - b.id);
     } catch {}
     await new Promise((r) => setTimeout(r, 2000 * (t + 1)));
   }
-  return [];
+  throw new Error(`rpcBatch failed on ${chain.id} after 6 tries, refusing to publish unknown state as fresh data`);
 }
 
 const callUint = async (chain, selector, argAddress) => {
@@ -283,17 +285,36 @@ export async function enrich(chain, activations) {
 // Usage proxy that works free on public RPC: events emitted by the program
 // contracts in the last 30 days, plus distinct transactions emitting them.
 // Caller contracts are not visible in logs, and Arbiscan needs a key now.
-export async function usage30d(chain, programs, latest) {
+export async function usage30d(chain, programs, latest, rpcFn) {
   if (!programs.length) return programs;
+  const call = rpcFn || ((method, params) => rpc(chain, method, params, 2));
   const from = Math.max(0, latest - chain.blocksPerDay * 30);
-  const addresses = programs.map((p) => p.program);
+  // Needs upgrade programs cannot execute, so their event count is
+  // zero by construction. Querying all 485 addresses makes public
+  // RPC reject the log query, which broke the daily scan Dec 18-21.
+  const live = programs.filter((p) => ["active", "warning", "critical"].includes(p.status));
+  const addresses = live.map((p) => p.program);
   const byAddress = new Map(programs.map((p) => [p.program, { events: 0, txs: new Set() }]));
+  if (!addresses.length) return programs;
+  // Public RPC rejects wide getLogs over hundreds of addresses with
+  // Too Many Requests. Split the range until it accepts, fail loudly
+  // at the floor so a silent zero never ships as fresh data.
+  async function fetchRange(lo, hi) {
+    try {
+      return await call("eth_getLogs", [{
+        address: addresses,
+        fromBlock: "0x" + lo.toString(16), toBlock: "0x" + hi.toString(16),
+      }]);
+    } catch (e) {
+      if (hi - lo + 1 <= 1000) throw new Error(`usage30d failed for blocks ${lo}-${hi}: ${e.message}`);
+      const mid = lo + Math.floor((hi - lo) / 2);
+      console.log(`usage30d split ${lo}-${hi} after: ${e.message}`);
+      return [...await fetchRange(lo, mid), ...await fetchRange(mid + 1, hi)];
+    }
+  }
   for (let lo = from; lo <= latest; lo += chain.usageChunk) {
     const hi = Math.min(lo + chain.usageChunk - 1, latest);
-    const logs = await rpc(chain, "eth_getLogs", [{
-      address: addresses,
-      fromBlock: "0x" + lo.toString(16), toBlock: "0x" + hi.toString(16),
-    }]);
+    const logs = await fetchRange(lo, hi);
     for (const log of logs) {
       const entry = byAddress.get((log.address || "").toLowerCase());
       if (entry) { entry.events++; entry.txs.add(log.transactionHash); }
@@ -308,6 +329,25 @@ export async function usage30d(chain, programs, latest) {
   return programs;
 }
 
+// Next expiries first: the list an owner or judge acts on.
+export function nextExpiries(programs, nowMs = Date.now(), limit = 10) {
+  return programs
+    .filter((p) => ["active", "warning", "critical"].includes(p.status) && p.expiresAt)
+    .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))
+    .slice(0, limit)
+    .map((p) => ({
+      program: p.program, chain: p.chain || "Arbitrum One", status: p.status,
+      expiresAt: p.expiresAt,
+      daysLeft: Math.floor((Date.parse(p.expiresAt) - nowMs) / 86400000),
+    }));
+}
+
+// Stale guard: daily scan data older than 48 hours is not fresh.
+export function isStale(generatedAt, nowMs = Date.now()) {
+  const t = Date.parse(generatedAt || "");
+  return !Number.isFinite(t) || nowMs - t > 48 * 3600000;
+}
+
 // Verified name from Sourcify, free and no key. Checked for top programs only.
 export async function verifiedNames(chain, programs, limit = 50) {
   const top = rankPrograms(programs).slice(0, limit);
@@ -315,7 +355,7 @@ export async function verifiedNames(chain, programs, limit = 50) {
     try {
       const res = await fetch(
         `https://sourcify.dev/server/v2/contract/${chain.chainId}/${p.program}?fields=compilation`,
-        { headers: { "user-agent": "stylus-guardian" } });
+        { headers: { "user-agent": "stylus-guardian" }, signal: AbortSignal.timeout(15000) });
       const json = await res.json();
       p.verifiedName = json?.compilation?.name || null;
     } catch { p.verifiedName = null; }
@@ -326,7 +366,7 @@ export async function verifiedNames(chain, programs, limit = 50) {
 export async function ethPriceUsd() {
   try {
     const res = await fetch("https://api.coinbase.com/v2/prices/ETH-USD/spot",
-      { headers: { "user-agent": "stylus-guardian" } });
+      { headers: { "user-agent": "stylus-guardian" }, signal: AbortSignal.timeout(15000) });
     const json = await res.json();
     return Number(json?.data?.amount) || null;
   } catch { return null; }
@@ -390,9 +430,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       note: "Watch chain parameter changes and Arbitrum forum governance. A version bump is the best reason to contact teams.",
     },
     keepaliveCost: keepaliveCost(allPrograms, price),
+    nextExpiries: nextExpiries(allPrograms),
     chains: chainResults,
     programs: allPrograms,
   };
+  const unknownCount = allPrograms.filter((p) => p.status === "unknown").length;
+  if (unknownCount > allPrograms.length / 10) {
+    throw new Error(`refusing to publish: ${unknownCount} of ${allPrograms.length} programs unknown, RPC state unreadable`);
+  }
   const outPath = new URL("../public/data.json", import.meta.url).pathname;
   writeFileSync(outPath, JSON.stringify(payload, null, 2));
   // Static no-account alerts for programs with an expiry date.
