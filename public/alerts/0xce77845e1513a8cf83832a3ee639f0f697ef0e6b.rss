@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>Stylus Guardian alerts for 0xce77845e1513a8cf83832a3ee639f0f697ef0e6b</title>
+<link>https://pedieth.github.io/stylus-guardian/public/</link>
+<description>Expiry alerts for one Arbitrum Stylus program. No account needed.</description>
+<item><title>Program 0xce77845e1513a8cf83832a3ee639f0f697ef0e6b status active, expires Tue, 28 Sep 2027 14:50:52 GMT</title>
+<guid>0xce77845e1513a8cf83832a3ee639f0f697ef0e6b-2027-09-28T14:50:52.000Z</guid>
+<pubDate>Mon, 21 Dec 2026 19:38:39 GMT</pubDate>
+<description>Chain Arbitrum One, version 3, events in last 30 days 0. Call codehashKeepalive before expiry.</description></item>
+</channel></rss>

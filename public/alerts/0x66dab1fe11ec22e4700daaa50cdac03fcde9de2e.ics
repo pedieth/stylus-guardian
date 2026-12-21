@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Stylus Guardian//EN
+BEGIN:VEVENT
+UID:0x66dab1fe11ec22e4700daaa50cdac03fcde9de2e-warn@stylus-guardian
+DTSTAMP:20261221T193839Z
+DTSTART:20270724T125141Z
+SUMMARY:Stylus program 0x66dab1fe11ec22e4700daaa50cdac03fcde9de2e expires in 30 days
+DESCRIPTION:Call codehashKeepalive on the ArbWasm precompile before expiry. Dates are UTC.
+END:VEVENT
+BEGIN:VEVENT
+UID:0x66dab1fe11ec22e4700daaa50cdac03fcde9de2e-expiry@stylus-guardian
+DTSTAMP:20261221T193839Z
+DTSTART:20270823T125141Z
+SUMMARY:Stylus program 0x66dab1fe11ec22e4700daaa50cdac03fcde9de2e expires
+DESCRIPTION:An expired Stylus program stops executing. Dates are UTC.
+END:VEVENT
+END:VCALENDAR
