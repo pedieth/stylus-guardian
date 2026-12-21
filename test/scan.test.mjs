@@ -126,3 +126,59 @@ test("chains cover One and Nova", () => {
   assert.deepEqual(CHAINS.map((c) => c.id), ["one", "nova"]);
   assert.equal(CHAINS[1].chainId, 42170);
 });
+
+import { usage30d, nextExpiries, isStale } from "../src/scan.mjs";
+
+test("usage30d splits range when RPC rejects wide query", async () => {
+  const chain = { blocksPerDay: 100, usageChunk: 3000 };
+  const programs = [{ program: "0xaaa", status: "active" }, { program: "0xbbb", status: "active" }];
+  let calls = 0;
+  const fakeRpc = async (method, params) => {
+    calls++;
+    const lo = Number(BigInt(params[0].fromBlock)), hi = Number(BigInt(params[0].toBlock));
+    if (hi - lo + 1 > 1000) throw new Error("Too Many Requests");
+    return lo === 0 ? [{ address: "0xaaa", transactionHash: "0x1" }, { address: "0xaaa", transactionHash: "0x1" }] : [];
+  };
+  await usage30d(chain, programs, 2999, fakeRpc);
+  assert.ok(calls > 1, "range was split");
+  assert.equal(programs[0].events30d, 2);
+  assert.equal(programs[0].txs30d, 1);
+  assert.equal(programs[1].events30d, 0);
+});
+
+test("usage30d fails loudly at minimum range", async () => {
+  const chain = { blocksPerDay: 10, usageChunk: 300 };
+  await assert.rejects(
+    usage30d(chain, [{ program: "0xaaa", status: "active" }], 299, async () => { throw new Error("Too Many Requests"); }),
+    /usage30d.*Too Many Requests/);
+});
+
+test("nextExpiries sorted with days left, active only", () => {
+  const now = Date.parse("2026-12-21T00:00:00Z");
+  const out = nextExpiries([
+    { program: "0xb", status: "active", expiresAt: "2027-09-01T00:00:00Z" },
+    { program: "0xa", status: "warning", expiresAt: "2027-08-20T00:00:00Z" },
+    { program: "0xc", status: "needs upgrade", expiresAt: "2027-01-01T00:00:00Z" },
+    { program: "0xd", status: "active", expiresAt: null },
+  ], now, 10);
+  assert.deepEqual(out.map((p) => p.program), ["0xa", "0xb"]);
+  assert.equal(out[0].daysLeft, 242);
+});
+
+test("isStale flags data older than 48 hours", () => {
+  const now = Date.parse("2026-12-21T00:00:00Z");
+  assert.equal(isStale("2026-12-16T05:29:22Z", now), true);
+  assert.equal(isStale("2026-12-20T12:00:00Z", now), false);
+  assert.equal(isStale(null, now), true);
+  assert.equal(isStale("not a date", now), true);
+});
+
+test("usage30d queries only live program addresses", async () => {
+  const chain = { blocksPerDay: 10, usageChunk: 300 };
+  let seen = null;
+  await usage30d(chain, [
+    { program: "0xaaa", status: "active" },
+    { program: "0xbbb", status: "needs upgrade" },
+  ], 299, async (method, params) => { seen = params[0].address; return []; });
+  assert.deepEqual(seen, ["0xaaa"]);
+});
