@@ -97,6 +97,23 @@ details{margin-top:8px} summary{cursor:pointer;color:var(--accent);font-size:.84
 .cast{display:block;margin-top:6px;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.8rem;word-break:break-all;color:var(--muted)}
 #wallet-status{color:var(--muted);min-height:1.5em}
 svg.ic{width:20px;height:20px;flex:none}
+.checker{border-left:4px solid var(--accent)}
+.checkrow{display:flex;gap:8px;align-items:stretch}
+.checkrow input{padding-left:14px;min-width:0;flex:1 1 auto;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.9rem}
+.checkbtn{padding:0 20px;border-radius:12px;border:0;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.95rem;cursor:pointer;flex:none}
+.checkbtn:focus{outline:2px solid var(--text);outline-offset:2px}
+#check-result:empty{display:none}
+#check-result{margin-top:14px}
+.verdict{border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:10px;background:var(--card2);color:var(--muted)}
+.verdict h3{margin:0 0 8px;font-size:1.1rem;color:var(--text);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.verdict dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:.9rem}
+.verdict dt{color:var(--muted)} .verdict dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+.verdict ol{margin:6px 0 10px;padding-left:20px}
+.verdict a,#check-result a{color:var(--accent)}
+.verdict .links{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:.9rem}
+.linkbtn{padding:0;border:0;background:none;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline}
+.linkbtn:focus{outline:2px solid var(--accent);outline-offset:2px}
+.v-off{color:var(--crit)} .v-on{color:var(--ok)} .v-unknown{color:var(--warn)}
 @media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:11px}.stat b{font-size:1.9rem}main{padding:20px 14px 48px}
 .tablewrap{border:0;background:transparent;overflow:visible}
 table{min-width:0}thead{display:none}tbody,tr,td{display:block}
@@ -119,6 +136,16 @@ td[data-label="Program"],td[data-label="Status"],td[data-label="Alerts and actio
 </header>
 <div class="stats" id="stats" aria-live="polite"></div>
 <div class="strip" id="strip"></div>
+
+<div class="callout checker" id="checker">
+<h2>Is my program affected?</h2>
+<p>Paste a Stylus program address, or the address that activated your programs. You get a verdict from the latest scan, a link you can share, and the same answer as JSON for bots.</p>
+<form id="check-form" novalidate>
+<label for="check-input">Program or activation sender address</label>
+<div class="checkrow"><input id="check-input" type="text" inputmode="text" placeholder="0x..." autocomplete="off" spellcheck="false" autocapitalize="off"><button type="submit" class="checkbtn">Check</button></div>
+</form>
+<div id="check-result" aria-live="polite"></div>
+</div>
 
 <div class="callout" id="stale-banner" hidden><h2>Data may be stale</h2><p id="stale-text"></p></div>
 
@@ -360,6 +387,52 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  render();
 }).catch(()=>{rows.innerHTML='<tr><td colspan="7">Data could not be loaded.</td></tr>';groupRows.innerHTML='<tr><td colspan="5">Data could not be loaded.</td></tr>'});
 search.addEventListener('input',render);
+</script>
+<script type="module">
+import {lookup,normalizeAddress,daysLeft} from './verdict.mjs';
+const form=document.getElementById('check-form'),input=document.getElementById('check-input'),out=document.getElementById('check-result');
+let dataPromise=null;
+const getData=()=>dataPromise||(dataPromise=fetch('data.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+const when=iso=>iso?fmt.format(new Date(iso))+' UTC':'none';
+const permalink=a=>location.href.split('#')[0]+'#'+a;
+function card(v,d){
+ const cls=v.affected===true?'v-off':v.affected===false?'v-on':'v-unknown';
+ const left=daysLeft(v.expiresAt);
+ const usd=v.lastActivationDataFeeEth&&d.ethPriceUsd?' (about $'+(v.lastActivationDataFeeEth*d.ethPriceUsd).toFixed(2)+' at today\'s ETH price)':'';
+ let body='<dl><dt>Program</dt><dd class="mono"><a href="'+esc(v.explorer)+'">'+esc(v.program)+'</a></dd><dt>Chain</dt><dd>'+esc(v.chain)+'</dd><dt>Version</dt><dd>Program v'+esc(v.programVersion)+', chain v'+esc(v.chainStylusVersion)+'</dd><dt>Status</dt><dd>'+esc(v.status)+'</dd>'
+  +(v.expiresAt?'<dt>Expires</dt><dd>'+esc(when(v.expiresAt))+', '+esc(left)+' days left</dd>':'')
+  +(v.lastActivationDataFeeEth?'<dt>Last data fee</dt><dd>'+esc(v.lastActivationDataFeeEth.toFixed(6))+' ETH'+esc(usd)+'</dd>':'')
+  +'<dt>Codehash</dt><dd class="mono">'+esc(v.codeHash)+'</dd></dl><p>'+esc(v.reason)+'</p>';
+ if(v.reactivation){body+='<p><b>Path back:</b> '+esc(v.reactivation.summary)+'</p>'+(v.reactivation.steps.length?'<ol>'+v.reactivation.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p>Re-activation pays a new data fee set by the chain at that time; the last fee above is only a guide. <a href="'+esc(v.reactivation.source)+'">Read the AIP</a>.</p>':'')}
+ if(v.keepalive){body+='<p><b>Keepalive:</b></p><code class="cast">'+esc(v.keepalive.call)+'</code>'}
+ body+='<p><b>Verify yourself:</b></p><code class="cast">'+esc(v.verify)+'</code>';
+ body+='<div class="links"><button type="button" class="linkbtn" data-copy="'+esc(permalink(v.program))+'">Copy share link</button><a href="api/v1/program/'+esc(v.program)+'.json">JSON for bots</a></div>';
+ return '<article class="verdict"><h3><span class="'+cls+'">'+esc(v.headline)+'</span></h3>'+body+'</article>';
+}
+async function check(raw){
+ const value=String(raw||'').trim();
+ if(!value){out.innerHTML='';return}
+ const addr=normalizeAddress(value);
+ if(!addr){out.innerHTML='<p>That is not an address. Paste a 0x address with 40 hex characters.</p>';return}
+ input.value=addr;
+ out.innerHTML='<p>Checking...</p>';
+ let d;try{d=await getData()}catch(e){out.innerHTML='<p>Data could not be loaded. Try again later.</p>';return}
+ const r=lookup(d,addr);
+ const scan='Latest scan: '+esc(when(d.generatedAt))+'.';
+ if(r.kind==='none'){out.innerHTML='<article class="verdict"><h3><span class="v-on">Not a Stylus program in this census</span></h3><p>'+esc(addr)+' is not a Stylus program on Arbitrum One or Nova, and it did not activate one. If it is a Solidity contract, it is not affected: the activation pause and the version change only touch Stylus programs. A Stylus program on another Arbitrum chain is outside this census.</p><p>'+scan+'</p></article>';return}
+ if(r.kind==='sender'){
+  const off=r.results.filter(v=>v.affected===true).length,on=r.results.filter(v=>v.running===true).length;
+  out.innerHTML='<p><b>This address activated '+r.results.length+' program'+(r.results.length===1?'':'s')+'</b>: '+off+' affected, '+on+' running. A sender is not proof of a team. '+scan+' <button type="button" class="linkbtn" data-copy="'+esc(permalink(addr))+'">Copy share link</button></p>'+r.results.map(v=>'<details><summary>'+esc(v.headline)+': '+esc(v.program)+' on '+esc(v.chain)+'</summary>'+card(v,d)+'</details>').join('');
+  return;
+ }
+ out.innerHTML=r.results.map(v=>card(v,d)).join('')+'<p>'+scan+'</p>';
+}
+form.addEventListener('submit',e=>{e.preventDefault();const a=normalizeAddress(input.value);if(a&&location.hash!=='#'+a){location.hash=a}else{check(input.value)}});
+window.addEventListener('hashchange',()=>check(location.hash.slice(1)));
+out.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Link copied'}catch(err){b.textContent=b.dataset.copy}});
+if(location.hash.length>1){check(location.hash.slice(1));document.getElementById('checker').scrollIntoView()}
 </script>
 </body>
 </html>

@@ -1,0 +1,31 @@
+{
+  "schema": "stylus-guardian/program-verdict/v1",
+  "address": "0xeff7b46049fc677f58264e0ebb19df1a39195a21",
+  "affected": true,
+  "results": [
+    {
+      "program": "0xeff7b46049fc677f58264e0ebb19df1a39195a21",
+      "chain": "Arbitrum Nova",
+      "chainId": 42170,
+      "codeHash": "0x97ef075152a864ae2ab78abe58c677d3e587828eccec4fd6400005cccd5f8d52",
+      "programVersion": 2,
+      "chainStylusVersion": 3,
+      "status": "needs upgrade",
+      "expiresAt": null,
+      "lastActivationDataFeeEth": 0.000094877036924384,
+      "activationSender": "0x5e6ec80060998bc4053a0a695b1b13d22829a0db",
+      "explorer": "https://nova.arbiscan.io/address/0xeff7b46049fc677f58264e0ebb19df1a39195a21",
+      "verify": "cast call 0x0000000000000000000000000000000000000071 \"programTimeLeft(address)(uint64)\" 0xeff7b46049fc677f58264e0ebb19df1a39195a21 --rpc-url https://nova.arbitrum.io/rpc",
+      "affected": true,
+      "running": false,
+      "keepaliveHelps": false,
+      "headline": "Affected: off now",
+      "reason": "This program is on Stylus version 2 while the chain runs version 3. Every call to it reverts with ProgramNeedsUpgrade(2, 3). Keepalive cannot help.",
+      "reactivation": {
+        "available": false,
+        "summary": "No announced path back on Arbitrum Nova. Activations are paused on Nova too, and the Stylus Activation Contract AIP covers Arbitrum One only because Nova is minimized.",
+        "steps": []
+      }
+    }
+  ]
+}

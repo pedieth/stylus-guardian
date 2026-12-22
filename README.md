@@ -22,13 +22,24 @@ Keepalive cost on 16 December 2026: median data fee 0.000087 ETH, about 12.3 cen
 
 Proof, 16 December 2026, full census in PROOF.md: all 416 version 2 programs on Arbitrum One revert ProgramNeedsUpgrade(2, 3) on every direct call, programTimeLeft, programVersion and simulated keepalive, with zero logs emitted by any of them since the version 3 upgrade at block 496578581 on 20 August 2026. The honest correction matters: 120 had already expired before the upgrade, 85 would have expired by today anyway, and only 211 would still be inside their expiry window now. The 419 needs upgrade count above is these 416 on Arbitrum One plus 3 on Nova. In the 30 days before the upgrade only 6 of the 416 emitted any logs. Most look like tests or abandoned deployments, not live products.
 
+## Is my program affected?
+
+Paste a program address, or the address that activated your programs, into the checker at the top of the dashboard. It answers from the latest scan: running or off, program and chain Stylus version, expiry date in UTC with live days left, the keepalive command for live programs, and for version 2 or expired programs the path back under the Stylus Activation Contract AIP (submit to activations@arbitrum.foundation, auditor rebuilds with cargo stylus and matches your codehash, Foundation activation signature, activate through the Stylus Activation Contract), with the last activation data fee as a cost guide. Every answer ends with the cast command to verify it yourself.
+
+- Share a verdict: `https://pedieth.github.io/stylus-guardian/public/#<address>` opens the dashboard with that answer.
+- For bots and CI: `https://pedieth.github.io/stylus-guardian/public/api/v1/program/<address>.json` (lowercase address). It has `affected`, `running`, `status`, `programVersion`, `chainStylusVersion`, `expiresAt`, `reactivation` steps or the `keepalive` call, and the `verify` command, one result per chain. A 404 means the address is not a Stylus program on Arbitrum One or Nova. Files are rebuilt by the daily scan and only change when a verdict changes.
+
+```bash
+curl -s https://pedieth.github.io/stylus-guardian/public/api/v1/program/0x382ede30fc954bf36e0d23f7125ebf9d0f486602.json | jq '.affected, .results[0].expiresAt'
+```
+
 ## How it works
 
 - Scanner (`src/scan.mjs`) reads `ProgramActivated` and `ProgramLifetimeExtended` events from the ArbWasm precompile at `0x0000000000000000000000000000000000000071` on Arbitrum One and Nova through public RPCs, in resumable chunks with per-chain checkpoint files. Nova official RPC caps log search at 2000 blocks, so Nova uses a public RPC with a 50000 block range.
 - For each program it reads live `programTimeLeft` and `programVersion`, plus chain parameters `stylusVersion`, `expiryDays` and `keepaliveDays`.
 - Activation sender: the sender of each program latest activation transaction, fetched once per transaction hash in batches of five and cached in the checkpoint files, so the daily scan makes no extra RPC calls while activations are paused. A failed lookup stays unknown in the data and retries next run; it never blocks the expiry scan and is never guessed. Sender counts per status are published as `senders` in data.json.
 - Usage: events emitted by each program in the last 30 days plus ETH balance held, ranked in the Most used view and as top10 per chain in data.json. Caller contracts are not visible in public logs and Arbiscan API needs a key now, so events and balance are the honest free signals. Verified names come from Sourcify, free and no key, checked for the top 50 per chain.
-- Alerts without an account: the Calendar and RSS buttons in each row generate that program .ics calendar file and .rss feed in the browser from data.json, so new programs work automatically after each scan. The scanner also writes static copies to `public/alerts/` for direct links.
+- Alerts without an account: the Calendar and RSS buttons in each row generate that program .ics calendar file and .rss feed in the browser from data.json, so new programs work automatically after each scan.
 - Dashboard (`public/index.html`) is a static page over `public/data.json`: version risk banner, stats, keepalive cost in cents, last updated time, address or codehash search, program, codehash group and most used views, chain, events, balance, UTC expiry and alert links. No account, no tracking.
 - Keepalive button per live program: connects the visitor wallet, switches to the right chain, simulates codehashKeepalive to read the exact fee from the ProgramInsufficientValue revert, then sends with a 20 percent buffer. The precompile refunds any excess in the same transaction. Every row also shows the cast command to verify programTimeLeft, and for live programs the cast send keepalive command, so the dashboard never has to be trusted.
 - Proof (`src/proof.mjs`, report in PROOF.md; running it writes the raw evidence to `data/proof.json`, which is not committed): full census of all Arbitrum One programs, direct calls, ArbWasm views, simulated keepalive, codehash match, log scan before and after the version 3 upgrade block, and before/after archive calls. Read only, public RPC, no keys.

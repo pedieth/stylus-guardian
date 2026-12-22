@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "stylus-guardian"
           git config user.email "actions@github.com"
-          git add -A public/data.json public/alerts data/checkpoint-one.json data/checkpoint-nova.json
+          git add -A public/data.json public/api data/checkpoint-one.json data/checkpoint-nova.json
           if git diff --cached --quiet; then echo "No data change"; exit 0; fi
           git commit -m "Daily Stylus scan"
           for i in 1 2 3; do

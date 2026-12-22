@@ -35,6 +35,7 @@ const fixture = {
 import { createServer } from "node:http";
 const server = createServer((req, res) => {
   if (req.url === "/data.json") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(fixture)); }
+  else if (req.url.endsWith(".mjs")) { res.setHeader("content-type", "text/javascript"); res.end(readFileSync(new URL("../public/" + req.url.split("/").pop(), import.meta.url))); }
   else if (req.url === "/" || req.url === "/index.html") { res.setHeader("content-type", "text/html"); res.end(rootHtml); }
   else { res.setHeader("content-type", "text/html"); res.end(html); }
 });
@@ -125,6 +126,36 @@ const groupText = await page.locator("#group-table").innerText();
 const novaGroupLink = await page.locator('#group-rows a[href*="3333333333333333333333333333333333333333"]').getAttribute("href");
 if (!novaGroupLink.startsWith("https://nova.arbiscan.io/")) throw new Error("Nova program in codehash group links to the wrong explorer: " + novaGroupLink);
 if (!groupText.includes("0xaaaaaaaa...aaaaaa")) throw new Error("group codehash not rendered");
+// "Is my program affected?" checker: verdicts, permalink, JSON link.
+await page.fill("#check-input", "  0x2222222222222222222222222222222222222222 ");
+await page.click("#check-form button[type=submit]");
+await page.waitForFunction(() => location.hash === "#0x2222222222222222222222222222222222222222");
+await page.waitForFunction(() => document.getElementById("check-result").innerText.includes("Affected: off now"));
+let checkText = await page.locator("#check-result").innerText();
+for (const phrase of ["ProgramNeedsUpgrade(2, 3)", "activations@arbitrum.foundation", "Keepalive cannot help", "Program v2, chain v3", "0.000070 ETH", "Verify yourself", "Latest scan"]) {
+  if (!checkText.includes(phrase)) throw new Error("checker verdict missing: " + phrase);
+}
+if ((await page.locator('#check-result a:text("JSON for bots")').getAttribute("href")) !== "api/v1/program/0x2222222222222222222222222222222222222222.json") throw new Error("checker JSON link wrong");
+// Permalink: opening #address renders the verdict, with live days left.
+await page.evaluate(() => { location.hash = "#0x1111111111111111111111111111111111111111"; });
+await page.waitForFunction(() => document.getElementById("check-result").innerText.includes("Not affected: running"));
+checkText = await page.locator("#check-result").innerText();
+if (!checkText.includes(expectedDays + " days left")) throw new Error("checker days left not live: " + checkText);
+if (!checkText.includes("codehashKeepalive(bytes32)")) throw new Error("checker keepalive command missing");
+await page.evaluate(() => { location.hash = "#0x3333333333333333333333333333333333333333"; });
+await page.waitForFunction(() => document.getElementById("check-result").innerText.includes("Arbitrum Nova"));
+if (!(await page.locator('#check-result a[href^="https://nova.arbiscan.io/address/0x3333"]').count())) throw new Error("checker Nova explorer link wrong");
+await page.evaluate(() => { location.hash = "#0x4444444444444444444444444444444444444444"; });
+await page.waitForFunction(() => document.getElementById("check-result").innerText.includes("This address activated 2 programs"));
+await page.evaluate(() => { location.hash = "#0x9999999999999999999999999999999999999999"; });
+await page.waitForFunction(() => document.getElementById("check-result").innerText.includes("Not a Stylus program in this census"));
+await page.fill("#check-input", "<img src=x onerror=alert(1)>");
+await page.click("#check-form button[type=submit]");
+await page.waitForFunction(() => document.getElementById("check-result").innerText.includes("That is not an address"));
+if (await page.locator("#check-result img").count()) throw new Error("checker rendered unescaped input");
+// Leave a verdict on screen so axe and the mobile checks cover it.
+await page.evaluate(() => { location.hash = "#0x2222222222222222222222222222222222222222"; });
+await page.waitForFunction(() => document.getElementById("check-result").innerText.includes("Affected: off now"));
 await page.click("#view-usage");
 await page.waitForFunction(() => document.querySelector("#rows tr td").textContent.includes("1111"));
 await page.click("#view-programs");
@@ -228,6 +259,7 @@ if (lightViolations.length) throw new Error("axe violations in light theme: " + 
 // Stored choice wins over the dark system preference after reload.
 await page.reload();
 await page.waitForSelector("tbody tr td a");
+await page.waitForFunction(() => document.getElementById("check-result").innerText.includes("Affected: off now"));
 if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light") throw new Error("persisted light theme not restored after reload");
 await page.click("#theme-toggle");
 await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
@@ -259,4 +291,4 @@ for (const width of [320, 360, 390]) {
 }
 if (consoleErrors.length) throw new Error("console errors: " + consoleErrors.join(" | "));
 await browser.close(); server.close();
-console.log("smoke ok: 3 rows, usage rank, risk banner, cost cents, alerts, Nova, search, groups, UTC, keepalive wallet flow, cast commands, theme toggle persisted, axe clean both themes, no mobile horizontal scroll");
+console.log("smoke ok: root redirect, checker verdicts and permalinks, live days left, no console errors, 3 rows, usage rank, risk banner, cost cents, alerts, Nova, search, groups, UTC, keepalive wallet flow, cast commands, theme toggle persisted, axe clean both themes, no mobile horizontal scroll");

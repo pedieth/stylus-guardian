@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { decodeActivatedLog, statusFor, summarize, keepaliveCost, rankPrograms, icsFor, rssFor, CHAINS } from "../src/scan.mjs";
+import { decodeActivatedLog, statusFor, summarize, keepaliveCost, rankPrograms, CHAINS } from "../src/scan.mjs";
 
 const pad = (hex) => hex.replace("0x", "").padStart(64, "0");
 
@@ -108,18 +108,6 @@ test("rankPrograms puts busy programs first", () => {
     { program: "0xc", events30d: 0, balanceEth: 1 },
   ]);
   assert.deepEqual(ranked.map((p) => p.program), ["0xb", "0xa", "0xc"]);
-});
-
-test("ics and rss alerts are generated per address", () => {
-  const p = { program: "0x1111111111111111111111111111111111111111", status: "active", version: 3, chain: "Arbitrum One", events30d: 7, expiresAt: "2027-08-20T18:59:55.000Z" };
-  const ics = icsFor(p, "2026-12-16T00:00:00.000Z");
-  assert.ok(ics.includes("BEGIN:VCALENDAR"));
-  assert.ok(ics.includes("expires in 30 days"));
-  assert.ok(ics.includes("20270820T185955Z"));
-  const rss = rssFor(p, "2026-12-16T00:00:00.000Z");
-  assert.ok(rss.includes("<rss"));
-  assert.ok(rss.includes(p.program));
-  assert.equal(icsFor({ ...p, expiresAt: null }, "2026-12-16T00:00:00.000Z"), null);
 });
 
 test("chains cover One and Nova", () => {

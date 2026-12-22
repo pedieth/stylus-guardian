@@ -1,0 +1,37 @@
+{
+  "schema": "stylus-guardian/program-verdict/v1",
+  "address": "0x9e8d2a3afb010b630f4d461a56ba213411c4c358",
+  "affected": true,
+  "results": [
+    {
+      "program": "0x9e8d2a3afb010b630f4d461a56ba213411c4c358",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "codeHash": "0xe123cb754d219373b903b43f4f676abad04ee82e49709e862c857909a825b64d",
+      "programVersion": 2,
+      "chainStylusVersion": 3,
+      "status": "needs upgrade",
+      "expiresAt": null,
+      "lastActivationDataFeeEth": 0.000087109600130494,
+      "activationSender": "0x1da2ce71c789e43775c374920b345998b1f72abc",
+      "explorer": "https://arbiscan.io/address/0x9e8d2a3afb010b630f4d461a56ba213411c4c358",
+      "verify": "cast call 0x0000000000000000000000000000000000000071 \"programTimeLeft(address)(uint64)\" 0x9e8d2a3afb010b630f4d461a56ba213411c4c358 --rpc-url https://arb1.arbitrum.io/rpc",
+      "affected": true,
+      "running": false,
+      "keepaliveHelps": false,
+      "headline": "Affected: off now",
+      "reason": "This program is on Stylus version 2 while the chain runs version 3. Every call to it reverts with ProgramNeedsUpgrade(2, 3). Keepalive cannot help.",
+      "reactivation": {
+        "available": false,
+        "summary": "Re-activation is the only way back, and new activations are paused since 2 October 2026. The Stylus Activation Contract AIP proposes a gated path; it is not enacted yet.",
+        "steps": [
+          "Send the program source and build configuration to activations@arbitrum.foundation.",
+          "An Arbitrum Security Program auditor rebuilds it with cargo stylus from your commit and checks it matches codehash 0xe123cb754d219373b903b43f4f676abad04ee82e49709e862c857909a825b64d.",
+          "After a passing result is posted on the Arbitrum forum, the Arbitrum Foundation gives you an activation signature.",
+          "You activate the program through the Stylus Activation Contract and pay the activation data fee."
+        ],
+        "source": "https://forum.arbitrum.foundation/t/constitutional-aip-stylus-activation-contract/31605"
+      }
+    }
+  ]
+}

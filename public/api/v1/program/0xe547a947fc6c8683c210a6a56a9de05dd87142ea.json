@@ -1,0 +1,61 @@
+{
+  "schema": "stylus-guardian/program-verdict/v1",
+  "address": "0xe547a947fc6c8683c210a6a56a9de05dd87142ea",
+  "affected": true,
+  "results": [
+    {
+      "program": "0xe547a947fc6c8683c210a6a56a9de05dd87142ea",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "codeHash": "0xde78c4be1ae76df9c91e629555ddfdd06a31092be10a29a0a935ac6639687544",
+      "programVersion": 2,
+      "chainStylusVersion": 3,
+      "status": "needs upgrade",
+      "expiresAt": null,
+      "lastActivationDataFeeEth": 0.00009550301608089,
+      "activationSender": "0x5e6ec80060998bc4053a0a695b1b13d22829a0db",
+      "explorer": "https://arbiscan.io/address/0xe547a947fc6c8683c210a6a56a9de05dd87142ea",
+      "verify": "cast call 0x0000000000000000000000000000000000000071 \"programTimeLeft(address)(uint64)\" 0xe547a947fc6c8683c210a6a56a9de05dd87142ea --rpc-url https://arb1.arbitrum.io/rpc",
+      "affected": true,
+      "running": false,
+      "keepaliveHelps": false,
+      "headline": "Affected: off now",
+      "reason": "This program is on Stylus version 2 while the chain runs version 3. Every call to it reverts with ProgramNeedsUpgrade(2, 3). Keepalive cannot help.",
+      "reactivation": {
+        "available": false,
+        "summary": "Re-activation is the only way back, and new activations are paused since 2 October 2026. The Stylus Activation Contract AIP proposes a gated path; it is not enacted yet.",
+        "steps": [
+          "Send the program source and build configuration to activations@arbitrum.foundation.",
+          "An Arbitrum Security Program auditor rebuilds it with cargo stylus from your commit and checks it matches codehash 0xde78c4be1ae76df9c91e629555ddfdd06a31092be10a29a0a935ac6639687544.",
+          "After a passing result is posted on the Arbitrum forum, the Arbitrum Foundation gives you an activation signature.",
+          "You activate the program through the Stylus Activation Contract and pay the activation data fee."
+        ],
+        "source": "https://forum.arbitrum.foundation/t/constitutional-aip-stylus-activation-contract/31605"
+      }
+    },
+    {
+      "program": "0xe547a947fc6c8683c210a6a56a9de05dd87142ea",
+      "chain": "Arbitrum Nova",
+      "chainId": 42170,
+      "codeHash": "0xde78c4be1ae76df9c91e629555ddfdd06a31092be10a29a0a935ac6639687544",
+      "programVersion": 2,
+      "chainStylusVersion": 3,
+      "status": "needs upgrade",
+      "expiresAt": null,
+      "lastActivationDataFeeEth": 0.00009550301608089,
+      "activationSender": "0x5e6ec80060998bc4053a0a695b1b13d22829a0db",
+      "explorer": "https://nova.arbiscan.io/address/0xe547a947fc6c8683c210a6a56a9de05dd87142ea",
+      "verify": "cast call 0x0000000000000000000000000000000000000071 \"programTimeLeft(address)(uint64)\" 0xe547a947fc6c8683c210a6a56a9de05dd87142ea --rpc-url https://nova.arbitrum.io/rpc",
+      "affected": true,
+      "running": false,
+      "keepaliveHelps": false,
+      "headline": "Affected: off now",
+      "reason": "This program is on Stylus version 2 while the chain runs version 3. Every call to it reverts with ProgramNeedsUpgrade(2, 3). Keepalive cannot help.",
+      "reactivation": {
+        "available": false,
+        "summary": "No announced path back on Arbitrum Nova. Activations are paused on Nova too, and the Stylus Activation Contract AIP covers Arbitrum One only because Nova is minimized.",
+        "steps": []
+      }
+    }
+  ]
+}

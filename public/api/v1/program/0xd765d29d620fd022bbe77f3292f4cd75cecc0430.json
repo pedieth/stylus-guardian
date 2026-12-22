@@ -1,0 +1,30 @@
+{
+  "schema": "stylus-guardian/program-verdict/v1",
+  "address": "0xd765d29d620fd022bbe77f3292f4cd75cecc0430",
+  "affected": false,
+  "results": [
+    {
+      "program": "0xd765d29d620fd022bbe77f3292f4cd75cecc0430",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "codeHash": "0x6a46aad76130535e30f2bf09c09c25318422b408aedcbab09bed772ec7dde76a",
+      "programVersion": 3,
+      "chainStylusVersion": 3,
+      "status": "active",
+      "expiresAt": "2027-09-02T06:59:00.000Z",
+      "lastActivationDataFeeEth": 0.000086852980631781,
+      "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "explorer": "https://arbiscan.io/address/0xd765d29d620fd022bbe77f3292f4cd75cecc0430",
+      "verify": "cast call 0x0000000000000000000000000000000000000071 \"programTimeLeft(address)(uint64)\" 0xd765d29d620fd022bbe77f3292f4cd75cecc0430 --rpc-url https://arb1.arbitrum.io/rpc",
+      "affected": false,
+      "running": true,
+      "keepaliveHelps": true,
+      "headline": "Not affected: running",
+      "reason": "Running on the current Stylus version 3. Keepalive extends it by another full expiry window for the data fee, and anyone can call it once the program is 31 days old. If the chain moves to Stylus version 4, it would stop like the version 2 programs did.",
+      "keepalive": {
+        "call": "cast send 0x0000000000000000000000000000000000000071 \"codehashKeepalive(bytes32)\" 0x6a46aad76130535e30f2bf09c09c25318422b408aedcbab09bed772ec7dde76a --value <data fee> --rpc-url https://arb1.arbitrum.io/rpc",
+        "approxFeeEth": 0.000086852980631781
+      }
+    }
+  ]
+}

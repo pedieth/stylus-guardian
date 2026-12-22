@@ -1,16 +1,18 @@
 // Stylus Guardian scanner: enumerates Arbitrum Stylus program activations
 // on Arbitrum One and Nova from ArbWasm precompile events, reads live expiry
-// state, usage signals and keepalive cost, and writes static alert files.
+// state, usage signals and keepalive cost, and writes data.json plus a
+// static verdict file per program (see src/api.mjs).
 // ArbWasm: 0x0000000000000000000000000000000000000071
 // Events (OffchainLabs/nitro precompiles/ArbWasm.go):
 //   ProgramActivated(bytes32 codeHash, bytes32 moduleHash, address program, uint256 dataFee, uint16 version)
 //   ProgramLifetimeExtended(bytes32 codeHash, uint256 dataFee)
 // Views: programTimeLeft(address) uint64, programVersion(address) uint16,
 //        stylusVersion() uint16, expiryDays() uint16, keepaliveDays() uint16
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 // Static import on purpose: validate.mjs imports this module back, and a
 // dynamic import during the scan's top level await deadlocks the cycle.
 import { validatePayload } from "./validate.mjs";
+import { writeProgramApi } from "./api.mjs";
 
 export const ARBWASM = "0x0000000000000000000000000000000000000071";
 export const TOPIC_ACTIVATED = "0xc0e812780707128d9a180db8ee4d1c1f1300b6dd0626d577b5d9ac759b76253c";
@@ -131,51 +133,6 @@ export function rankPrograms(programs) {
     (b.events30d ?? 0) - (a.events30d ?? 0) ||
     (b.balanceEth ?? 0) - (a.balanceEth ?? 0) ||
     (a.timeLeftSeconds ?? 1e18) - (b.timeLeftSeconds ?? 1e18));
-}
-
-const icsDate = (iso) => iso.replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-
-// No-account alert: one calendar event at expiry, one 30 days before.
-export function icsFor(p, generatedAt) {
-  if (!p.expiresAt) return null;
-  const warn = new Date(new Date(p.expiresAt).getTime() - 30 * 86400000).toISOString();
-  const lines = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stylus Guardian//EN",
-    "BEGIN:VEVENT",
-    `UID:${p.program}-warn@stylus-guardian`,
-    `DTSTAMP:${icsDate(generatedAt)}`,
-    `DTSTART:${icsDate(warn)}`,
-    `SUMMARY:Stylus program ${p.program} expires in 30 days`,
-    "DESCRIPTION:Call codehashKeepalive on the ArbWasm precompile before expiry. Dates are UTC.",
-    "END:VEVENT",
-    "BEGIN:VEVENT",
-    `UID:${p.program}-expiry@stylus-guardian`,
-    `DTSTAMP:${icsDate(generatedAt)}`,
-    `DTSTART:${icsDate(p.expiresAt)}`,
-    `SUMMARY:Stylus program ${p.program} expires`,
-    "DESCRIPTION:An expired Stylus program stops executing. Dates are UTC.",
-    "END:VEVENT",
-    "END:VCALENDAR", "",
-  ];
-  return lines.join("\r\n");
-}
-
-const xmlEscape = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-// No-account alert feed for one program. Download counts are the demand metric.
-export function rssFor(p, generatedAt) {
-  const expiry = p.expiresAt ? new Date(p.expiresAt).toUTCString() : "unknown";
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel>
-<title>Stylus Guardian alerts for ${xmlEscape(p.program)}</title>
-<link>https://pedieth.github.io/stylus-guardian/public/</link>
-<description>Expiry alerts for one Arbitrum Stylus program. No account needed.</description>
-<item><title>Program ${xmlEscape(p.program)} status ${xmlEscape(p.status)}, expires ${expiry}</title>
-<guid>${xmlEscape(p.program)}-${xmlEscape(p.expiresAt || "unknown")}</guid>
-<pubDate>${new Date(generatedAt).toUTCString()}</pubDate>
-<description>Chain ${xmlEscape(p.chain || "Arbitrum One")}, version ${p.version}, events in last 30 days ${p.events30d ?? 0}. Call codehashKeepalive before expiry.</description></item>
-</channel></rss>
-`;
 }
 
 // RPC transport with retries, exponential backoff and fallback
@@ -584,16 +541,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const problems = validatePayload(payload, previous);
   if (problems.length) throw new Error("refusing to publish, data check failed:\n- " + problems.join("\n- "));
   writeFileSync(outPath, JSON.stringify(payload, null, 2));
-  // Static no-account alerts for programs with an expiry date.
-  const alertsDir = new URL("../public/alerts/", import.meta.url).pathname;
-  mkdirSync(alertsDir, { recursive: true });
-  let alertCount = 0;
-  for (const p of allPrograms) {
-    const ics = icsFor(p, generatedAt);
-    if (!ics) continue;
-    writeFileSync(`${alertsDir}${p.program}.ics`, ics);
-    writeFileSync(`${alertsDir}${p.program}.rss`, rssFor(p, generatedAt));
-    alertCount++;
-  }
-  console.log(`wrote ${outPath}: ${allPrograms.length} programs, ${alertCount} alert pairs, ETH ${price}`);
+  // Machine readable verdict per program for teams and bots.
+  const api = writeProgramApi(payload);
+  console.log(`wrote ${outPath}: ${allPrograms.length} programs, ETH ${price}; program api ${api.total} files, ${api.written} changed, ${api.removed} removed`);
 }
