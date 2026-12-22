@@ -17,11 +17,12 @@ export function normalizeAddress(input) {
   return ADDRESS.test(s) ? s : null;
 }
 
-// Round to the minute so a daily rescan does not rewrite every file
-// for a few seconds of clock jitter in expiresAt.
+// Round to the hour so a daily rescan does not rewrite files for the
+// seconds of jitter in expiresAt (it is now plus programTimeLeft, read
+// a few seconds apart). The dashboard shows the unrounded time.
 export function stableExpiry(iso) {
   const t = Date.parse(iso || "");
-  return Number.isFinite(t) ? new Date(Math.round(t / 60000) * 60000).toISOString() : null;
+  return Number.isFinite(t) ? new Date(Math.round(t / 3600000) * 3600000).toISOString() : null;
 }
 
 export function daysLeft(iso, nowMs = Date.now()) {

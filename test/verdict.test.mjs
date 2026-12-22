@@ -50,7 +50,7 @@ test("needs upgrade on Nova says there is no announced path", () => {
   assert.equal(v.lastActivationDataFeeEth, null);
 });
 
-test("active program: not affected, keepalive command, expiry rounded to the minute", () => {
+test("active program: not affected, keepalive command, expiry rounded to the hour", () => {
   const v = lookup(data, A).results[0];
   assert.equal(v.affected, false);
   assert.equal(v.running, true);
@@ -100,7 +100,7 @@ test("program files: one per address, stable across a rescan with clock jitter",
   assert.equal(body.results[0].status, "needs upgrade");
   const jitter = structuredClone(data);
   jitter.generatedAt = "2026-12-23T05:17:00.000Z";
-  jitter.programs[0].expiresAt = "2027-08-20T18:59:57.900Z";
+  jitter.programs[0].expiresAt = "2027-08-20T19:00:41.900Z";
   assert.equal(writeProgramApi(jitter, dir + "/").written, 0, "no rewrite for seconds of jitter");
 });
 
