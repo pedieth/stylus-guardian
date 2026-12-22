@@ -51,6 +51,10 @@ const consoleErrors = [];
 page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
 page.on("pageerror", (e) => consoleErrors.push(e.message));
 // Root URL must send visitors to the dashboard.
+// A shared link to the root keeps its #address on the way.
+await page.goto(`http://127.0.0.1:${server.address().port}/#0x2222222222222222222222222222222222222222`);
+await page.waitForURL(/\/public\/#0x2222222222222222222222222222222222222222$/, { timeout: 5000 });
+await page.waitForFunction(() => document.getElementById("check-result").innerText.includes("Affected: off now"));
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 await page.waitForURL(/\/public\/$/, { timeout: 5000 });
 // Theme: prefers-color-scheme default, toggle, persistence.
