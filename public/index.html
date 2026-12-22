@@ -102,7 +102,10 @@ svg.ic{width:20px;height:20px;flex:none}
 table{min-width:0}thead{display:none}tbody,tr,td{display:block}
 tbody tr{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 td{border:0;padding:4px 0}
-td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}}
+td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.toolbar{position:static;padding:10px 0 8px}.views{gap:6px}.views button{padding:8px 11px;font-size:.84rem;flex:1 1 auto;white-space:nowrap}
+tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+td[data-label="Program"],td[data-label="Status"],td[data-label="Alerts and action"],td[data-label="Codehash"],td[data-label="Program addresses"],td[colspan]{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -111,7 +114,7 @@ td[data-label]::before{content:attr(data-label);display:block;color:var(--muted)
 <span class="badge"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Arbitrum One and Nova</span>
 <div class="brand"><img src="logo.png" width="40" height="40" alt="Stylus Guardian logo"><h1>Stylus Guardian</h1><button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false"><svg class="ic sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg class="ic moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></div>
 <p class="sub">Public expiry watch for Arbitrum Stylus programs. New activations are paused since 2 October 2026, and activated programs expire after 365 days unless kept alive. Every program found on Arbitrum One and Nova is listed with its live countdown and usage, read from the ArbWasm precompile, snapshot below. All dates are shown in UTC.</p>
-<p class="sub" style="margin-top:12px">Census snapshot, 16 Dec 2026, 05:29 UTC, Arbitrum One block 533752056: 416 version 2 programs are off now, 211 of them would still be inside their expiry window, and 66 version 3 programs are active.</p>
+<p class="sub" style="margin-top:12px">Census snapshot, 16 Dec 2026, 05:29 UTC, Arbitrum One block 533752056: 416 version 2 programs on Arbitrum One are off now, 211 of them would still be inside their expiry window, and 66 version 3 programs are active. Nova adds 3 more version 2 programs, so the live counts below show 419 off.</p>
 <nav class="toplinks" aria-label="Project links"><a href="https://github.com/pedieth/stylus-guardian">Source code on GitHub</a><a href="https://github.com/pedieth/stylus-guardian/blob/main/PROOF.md">Proof and method</a></nav>
 </header>
 <div class="stats" id="stats" aria-live="polite"></div>
@@ -156,11 +159,11 @@ td[data-label]::before{content:attr(data-label);display:block;color:var(--muted)
 </div>
 <p class="sub" id="group-note"></p>
 <div class="tablewrap"><table id="program-table">
-<thead><tr><th>Program</th><th>Status</th><th class="hide-mobile">Chain</th><th>Events 30 days</th><th class="hide-mobile">Balance ETH</th><th>Expires (UTC)</th><th>Alerts and action</th></tr></thead>
+<thead><tr><th>Program</th><th>Status</th><th>Chain</th><th>Events 30 days</th><th>Balance ETH</th><th>Expires (UTC)</th><th>Alerts and action</th></tr></thead>
 <tbody id="rows"><tr><td colspan="7">Loading...</td></tr></tbody>
 </table>
 <table id="group-table" hidden>
-<thead><tr><th>Codehash</th><th>Programs</th><th class="hide-mobile">Versions</th><th>Statuses</th><th>Program addresses</th></tr></thead>
+<thead><tr><th>Codehash</th><th>Programs</th><th>Versions</th><th>Statuses</th><th>Program addresses</th></tr></thead>
 <tbody id="group-rows"><tr><td colspan="5">Loading...</td></tr></tbody>
 </table></div>
 
@@ -197,6 +200,8 @@ const utcDateTime=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',year:'numeric'
 function fmtDate(iso){return iso?utcDate.format(new Date(iso)):'unknown'}
 function fmtDateTime(iso){return iso?utcDateTime.format(new Date(iso))+' UTC':'unknown'}
 function fmtLeft(s){if(s===null||s===undefined)return 'unknown';if(s<=0)return 'expired';const d=Math.floor(s/86400);return d>=1?d+' days':Math.floor(s/3600)+' hours'}
+function daysUntil(iso,fallback){const t=Date.parse(iso||'');return Number.isFinite(t)?Math.max(0,Math.floor((t-Date.now())/86400000)):fallback}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
 function shortHash(h){return h?h.slice(0,10)+'...'+h.slice(-6):'unknown'}
 function statusClass(s){return s.replace(/ /g,'-')}
 function matches(p,q){return !q||p.program.toLowerCase().includes(q)||(p.codeHash||'').toLowerCase().includes(q)||(p.activationSender||'').toLowerCase().includes(q)}
@@ -297,9 +302,9 @@ function render(){
  const q=search.value.trim().toLowerCase();
  let list=programs.filter(p=>matches(p,q));
  if(view==='usage')list=[...list].sort((a,b)=>(b.events30d||0)-(a.events30d||0)||(b.balanceEth||0)-(a.balanceEth||0));
- rows.innerHTML=list.length?list.map(p=>'<tr><td class="mono" data-label="Program"><a href="'+explorer(p)+'">'+p.program+'</a>'+(p.verifiedName?'<br>'+p.verifiedName:'')+'</td><td data-label="Status"><span class="pill '+statusClass(p.status)+'">'+p.status+'</span><br>v'+p.version+'</td><td data-label="Chain">'+(p.chain||'Arbitrum One')+'</td><td data-label="Events 30 days">'+(p.events30d??0)+'</td><td data-label="Balance ETH">'+(p.balanceEth?p.balanceEth.toFixed(4):'0')+'</td><td data-label="Expires (UTC)" title="'+fmtDateTime(p.expiresAt)+'">'+fmtDate(p.expiresAt)+'<br>'+fmtLeft(p.timeLeftSeconds)+'</td><td data-label="Alerts and action">'+actionCell(p)+'</td></tr>').join(''):'<tr><td colspan="7">No program matches.</td></tr>';
+ rows.innerHTML=list.length?list.map(p=>'<tr><td class="mono" data-label="Program"><a href="'+explorer(p)+'">'+p.program+'</a>'+(p.verifiedName?'<br>'+esc(p.verifiedName):'')+'</td><td data-label="Status"><span class="pill '+statusClass(p.status)+'">'+p.status+'</span><br>v'+p.version+'</td><td data-label="Chain">'+(p.chain||'Arbitrum One')+'</td><td data-label="Events 30 days">'+(p.events30d??0)+'</td><td data-label="Balance ETH">'+(p.balanceEth?p.balanceEth.toFixed(4):'0')+'</td><td data-label="Expires (UTC)" title="'+fmtDateTime(p.expiresAt)+'">'+fmtDate(p.expiresAt)+'<br>'+fmtLeft(p.timeLeftSeconds)+'</td><td data-label="Alerts and action">'+actionCell(p)+'</td></tr>').join(''):'<tr><td colspan="7">No program matches.</td></tr>';
  const groups=groupByCodehash(list);
- groupRows.innerHTML=groups.length?groups.map(g=>'<tr><td class="mono" data-label="Codehash" title="'+g.codeHash+'">'+shortHash(g.codeHash)+'</td><td data-label="Programs">'+g.programs.length+'</td><td data-label="Versions">'+[...g.versions].sort().join(', ')+'</td><td data-label="Statuses">'+[...g.statuses].sort().join(', ')+'</td><td class="mono" data-label="Program addresses">'+g.programs.map(p=>'<a href="https://arbiscan.io/address/'+p.program+'">'+shortHash(p.program)+'</a>').join('<br>')+'</td></tr>').join(''):'<tr><td colspan="5">No codehash group matches.</td></tr>';
+ groupRows.innerHTML=groups.length?groups.map(g=>'<tr><td class="mono" data-label="Codehash" title="'+g.codeHash+'">'+shortHash(g.codeHash)+'</td><td data-label="Programs">'+g.programs.length+'</td><td data-label="Versions">'+[...g.versions].sort().join(', ')+'</td><td data-label="Statuses">'+[...g.statuses].sort().join(', ')+'</td><td class="mono" data-label="Program addresses">'+g.programs.map(p=>'<a href="'+explorer(p)+'">'+shortHash(p.program)+'</a>').join('<br>')+'</td></tr>').join(''):'<tr><td colspan="5">No codehash group matches.</td></tr>';
 }
 function setView(next){
  view=next;
@@ -328,7 +333,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  const unknownSenderCount=d.senders?.unknownSenderCount??programs.filter(p=>!p.activationSender).length;
  const extensions=d.extensionCount??0;
  const earliest=d.earliestActiveExpiry||active.filter(p=>p.expiresAt).map(p=>p.expiresAt).sort()[0]||null;
- const daysToEarliest=earliest?Math.max(0,Math.round((new Date(earliest)-Date.now())/86400000)):null;
+ const daysToEarliest=earliest?daysUntil(earliest,null):null;
  const ICONS={'layers': '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>', 'power': '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>', 'activity': '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>', 'clock': '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'};
  stats.innerHTML=[
   ['total','layers',programs.length,'Programs tracked'],
@@ -338,19 +343,19 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  ].map(x=>'<div class="stat '+x[0]+'"><div class="icon">'+ICONS[x[1]]+'</div><b>'+x[2]+'</b><span>'+x[3]+'</span></div>').join('');
  document.getElementById('strip').innerHTML='<span class="chip"><b>'+uniqueCodehashes+'</b> Unique codehashes</span><span class="chip">Stylus version <b>'+d.stylusVersion+'</b></span><span class="chip"><b>'+((d.chains||[]).length||1)+'</b> Chains scanned</span>'+(senderCount?'<span class="chip"><b>'+senderCount+'</b> Activation senders</span>':'');
  const risk=d.versionRisk||{currentVersion:d.stylusVersion,nextVersion:d.stylusVersion+1,activeAtRisk:active.length};
- document.getElementById('risk-text').textContent='If the chain moves to Stylus version '+risk.nextVersion+', all '+risk.activeAtRisk+' active programs become needs upgrade overnight and stop running, exactly like the version 2 programs today. We watch chain parameter changes and Arbitrum forum governance, because that news is the best reason to contact teams.';
+ document.getElementById('risk-text').textContent='If the chain moves to Stylus version '+risk.nextVersion+', all '+risk.activeAtRisk+' active programs become needs upgrade overnight and stop running, exactly like the version 2 programs today. Watch chain parameter changes and Arbitrum forum governance for any version bump.';
  const cost=d.keepaliveCost;
  document.getElementById('cost-text').textContent=cost&&cost.medianCostCents!==null?('Median cost to keep a program alive: about $'+(cost.medianCostUsd??cost.medianCostCents/100).toFixed(2)+' ('+cost.medianCostCents.toFixed(1)+' cents at the median data fee of '+cost.medianDataFeeEth.toFixed(6)+' ETH and an ETH price of $'+Math.round(cost.ethPriceUsd)+'). At a few cents, there is no reason to wait.'):'Median cost to keep a program alive: about $0.12.';
  document.getElementById('upgrade-text').textContent=needsUpgrade.length+' programs are on Stylus version 2 while the chain runs version '+d.stylusVersion+'. Needs upgrade means they are not running now. Keepalive cannot save them, and they have no path back until the Stylus Activation Contract AIP passes and they pass the review gate in Section 4 of that AIP.';
- document.getElementById('expiry-note').textContent=earliest?('The earliest active expiry is '+fmtDateTime(earliest)+', about '+daysToEarliest+' days away. Keepalive for active programs is not urgent yet. If teams do not reply now, timing may be the reason, not the idea.'):'No active expiry date is available yet.';
- document.getElementById('extension-note').textContent='Only '+extensions+' lifetime extension has ever been recorded on chain. Almost nobody calls keepalive, which is both a sign of need and a sign that teams may not know.';
+ document.getElementById('expiry-note').textContent=earliest?('The earliest active expiry is '+fmtDateTime(earliest)+', about '+daysToEarliest+' days away. Keepalive for active programs is not urgent yet.'):'No active expiry date is available yet.';
+ document.getElementById('extension-note').textContent=(extensions===1?'Only 1 lifetime extension has':'Only '+extensions+' lifetime extensions have')+' ever been recorded on chain. Almost nobody calls keepalive, which is both a sign of need and a sign that teams may not know.';
  document.getElementById('screening-text').textContent='This matters most for version 2 teams: '+needsUpgrade.length+' version 2 programs across '+upgradeGroups.length+' unique codehashes must pass the review gate when permissioned activation reopens, compared with '+active.length+' active programs.';
  document.getElementById('sender-text').textContent=senderCount?('Programs are not teams: '+programs.length+' programs were activated by '+senderCount+' activation senders. The '+active.length+' active programs came from '+activeSenderCount+' senders, and the '+needsUpgrade.length+' version 2 programs from '+upgradeSenderCount+' senders, so the screening and outreach list is far smaller than the program count. A sender is not proof of a team, since one team can use many wallets and one wallet can activate for others.'+(unknownSenderCount?' Sender lookup is still unknown for '+unknownSenderCount+' programs.':'')):'Programs are not teams. Activation sender counts appear here after the next daily scan.';
  document.getElementById('group-note').textContent='Codehash grouping shows shared code, not team count: '+programs.length+' programs share '+uniqueCodehashes+' unique codehashes. The '+active.length+' active programs cover '+activeGroups.length+' unique codehashes, and the '+needsUpgrade.length+' version 2 programs cover '+upgradeGroups.length+'.'+(senderCount?' Activation senders are the closer team signal: '+senderCount+' senders for all programs. Search a sender address to list every program it activated.':'');
  const staleMs=Date.parse(d.generatedAt||'');
- if(!Number.isFinite(staleMs)||Date.now()-staleMs>48*3600000){document.getElementById('stale-banner').hidden=false;document.getElementById('stale-text').textContent='This data was generated '+(Number.isFinite(staleMs)?fmtDateTime(d.generatedAt):'on an unknown date')+' UTC and the daily scan may have failed since. Treat counts as a dated snapshot, not live.';}
+ if(!Number.isFinite(staleMs)||Date.now()-staleMs>48*3600000){document.getElementById('stale-banner').hidden=false;document.getElementById('stale-text').textContent='This data was generated '+(Number.isFinite(staleMs)?fmtDateTime(d.generatedAt):'on an unknown date')+' and the daily scan may have failed since. Treat counts as a dated snapshot, not live.';}
  const nextList=(d.nextExpiries&&d.nextExpiries.length?d.nextExpiries:active.filter(p=>p.expiresAt).sort((a,b)=>a.expiresAt.localeCompare(b.expiresAt)).slice(0,10).map(p=>({program:p.program,chain:p.chain,expiresAt:p.expiresAt,daysLeft:Math.floor((Date.parse(p.expiresAt)-Date.now())/86400000)})));
- document.getElementById('next-expiry-list').innerHTML=nextList.map(p=>'<li><span class="mono">'+p.program+'</span> '+(p.chain||'Arbitrum One')+', expires '+fmtDate(p.expiresAt)+' UTC, '+p.daysLeft+' days left</li>').join('')||'<li>No active expiry date is available yet.</li>';
+ document.getElementById('next-expiry-list').innerHTML=nextList.map(p=>'<li><a class="mono" href="'+explorer(p)+'">'+p.program+'</a> '+(p.chain||'Arbitrum One')+', expires '+fmtDate(p.expiresAt)+' UTC, '+daysUntil(p.expiresAt,p.daysLeft)+' days left</li>').join('')||'<li>No active expiry date is available yet.</li>';
  foot.textContent='Last updated '+fmtDateTime(d.generatedAt)+'. Scan runs daily. All dates on this page are UTC. Expiry window '+d.expiryDays+' days, keepalive age '+d.keepaliveDays+' days. Activations seen: '+d.activationCount+'. Independent project, not affiliated with Offchain Labs or the Arbitrum Foundation.';
  render();
 }).catch(()=>{rows.innerHTML='<tr><td colspan="7">Data could not be loaded.</td></tr>';groupRows.innerHTML='<tr><td colspan="5">Data could not be loaded.</td></tr>'});

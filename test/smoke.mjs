@@ -1,9 +1,13 @@
 // Playwright smoke + axe-core check with fixture data, no network needed.
-import { chromium } from "../../stonfi-miniapp/qa/node_modules/playwright/index.mjs";
+// Needs playwright and axe-core: npm i --no-save playwright axe-core && npx playwright install chromium
+// PLAYWRIGHT_MODULE and AXE_PATH override where they are loaded from.
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const pw = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
+const { chromium } = pw.default ?? pw;
 
 const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
-const axe = readFileSync(new URL("../../tools/ui-tools/node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
+const axe = readFileSync(process.env.AXE_PATH || createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const fixture = {
   generatedAt: "2026-12-16T00:00:00.000Z", latestBlock: 533746000,
   stylusVersion: 3, expiryDays: 365, keepaliveDays: 31,
@@ -54,7 +58,8 @@ for (const phrase of [
   "This matters most for version 2 teams: 1 version 2 programs",
   "screening pack is planned",
   "Independent project, not affiliated with Offchain Labs",
-  "416 version 2 programs are off now",
+  "416 version 2 programs on Arbitrum One are off now",
+  "the live counts below show 419 off",
   "Unique codehashes",
   "All dates are shown in UTC",
   "20 Aug 2027",
@@ -78,6 +83,8 @@ for (const phrase of [
 ]) {
   if (!bodyText.includes(phrase)) throw new Error(`missing dashboard text: ${phrase}`);
 }
+if (bodyText.includes("UTC UTC")) throw new Error("doubled UTC in dashboard text");
+if (bodyText.includes("best reason to contact teams") || bodyText.includes("If teams do not reply")) throw new Error("internal outreach note on public page");
 if (bodyText.includes("Loading live data")) throw new Error("stale live loading text");
 if (bodyText.includes("_")) throw new Error("underscore in visible dashboard text");
 if (bodyText.includes("—")) throw new Error("em dash in visible dashboard text");
@@ -94,6 +101,8 @@ await page.waitForFunction(() => !document.getElementById("group-table").hidden)
 const groupRows = await page.locator("#group-rows tr").count();
 if (groupRows !== 2) throw new Error(`expected 2 codehash groups, got ${groupRows}`);
 const groupText = await page.locator("#group-table").innerText();
+const novaGroupLink = await page.locator('#group-rows a[href*="3333333333333333333333333333333333333333"]').getAttribute("href");
+if (!novaGroupLink.startsWith("https://nova.arbiscan.io/")) throw new Error("Nova program in codehash group links to the wrong explorer: " + novaGroupLink);
 if (!groupText.includes("0xaaaaaaaa...aaaaaa")) throw new Error("group codehash not rendered");
 await page.click("#view-usage");
 await page.waitForFunction(() => document.querySelector("#rows tr td").textContent.includes("1111"));
@@ -224,7 +233,7 @@ for (const width of [320, 360, 390]) {
     const wrap = document.querySelector(".tablewrap");
     return { display: getComputedStyle(tr).display, wrapScrolls: wrap.scrollWidth > wrap.clientWidth + 0.5 };
   });
-  if (card.display !== "block") throw new Error(`mobile row is not a card at ${width}px: display ${card.display}`);
+  if (card.display !== "block" && card.display !== "grid") throw new Error(`mobile row is not a card at ${width}px: display ${card.display}`);
   if (card.wrapScrolls) throw new Error(`table wrapper still scrolls sideways at ${width}px`);
 }
 await browser.close(); server.close();
