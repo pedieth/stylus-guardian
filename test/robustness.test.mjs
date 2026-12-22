@@ -42,6 +42,16 @@ test("rpc treats a non JSON body (HTML error page) as a failure", () =>
     assert.equal(await rpc(chain(), "eth_blockNumber", []), "0x1");
   }));
 
+test("log queries keep going back to the primary between fallbacks", () =>
+  withFetch((url, body, n) => (n < 3 ? json({}, 429) : json({ jsonrpc: "2.0", id: 1, result: [] })), async (hits) => {
+    const c = chain();
+    await rpc(c, "eth_getLogs", [{}]);
+    assert.deepEqual(hits, ["https://a.example", "https://b.example", "https://a.example"]);
+    await rpc(c, "eth_getLogs", [{}]);
+    assert.equal(hits.at(-1), "https://a.example", "primary stays first for log queries");
+    assert.equal(c._rpcIndex, undefined);
+  }));
+
 test("rpcUrls dedupes the primary and fallbacks", () => {
   assert.deepEqual(rpcUrls({ rpc: "https://a", fallbackRpcs: ["https://a", "https://b"] }), ["https://a", "https://b"]);
 });
@@ -138,4 +148,16 @@ test("daily workflow validates before commit and never commits on failure", () =
   assert.ok(wf.indexOf("validate.mjs") < wf.indexOf("git commit"), "gate must run before commit");
   assert.ok(wf.includes("concurrency:"), "overlapping runs must not race");
   assert.ok(!/continue-on-error:\s*true/.test(wf), "failures must not be swallowed");
+});
+
+test("scanner entry point loads its gate without an import deadlock", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const src = readFileSync(new URL("../src/scan.mjs", import.meta.url), "utf8");
+  assert.ok(!/await import\(["']\.\/validate\.mjs/.test(src), "validate.mjs must be imported statically");
+  // Simulate the entry: top level await in a module that imports the
+  // scanner and the gate the same way the scanner does.
+  const code = 'import { validatePayload } from "./src/validate.mjs"; import "./src/scan.mjs"; await new Promise(r => setTimeout(r, 10)); console.log(typeof validatePayload);';
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", code], { cwd: new URL("..", import.meta.url).pathname, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.trim(), "function");
 });

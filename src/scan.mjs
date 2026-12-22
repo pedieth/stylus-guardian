@@ -8,6 +8,9 @@
 // Views: programTimeLeft(address) uint64, programVersion(address) uint16,
 //        stylusVersion() uint16, expiryDays() uint16, keepaliveDays() uint16
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+// Static import on purpose: validate.mjs imports this module back, and a
+// dynamic import during the scan's top level await deadlocks the cycle.
+import { validatePayload } from "./validate.mjs";
 
 export const ARBWASM = "0x0000000000000000000000000000000000000071";
 export const TOPIC_ACTIVATED = "0xc0e812780707128d9a180db8ee4d1c1f1300b6dd0626d577b5d9ac759b76253c";
@@ -198,11 +201,22 @@ async function post(url, body) {
   return res.json();
 }
 
+// Order of endpoints for attempt i. Log queries prefer the primary:
+// the public fallbacks cap log queries hard (10 addresses on
+// publicnode, 100 blocks on the free drpc plan), so they alternate
+// with the primary instead of replacing it for the rest of the run.
+export function endpointIndex(chain, i, urlCount, preferPrimary = false) {
+  if (urlCount < 2) return 0;
+  if (preferPrimary) return i % 2 === 0 ? 0 : 1 + (Math.floor(i / 2) % (urlCount - 1));
+  return ((chain._rpcIndex ?? 0) + i) % urlCount;
+}
+
 export async function rpc(chain, method, params, tries = 6) {
   const urls = rpcUrls(chain);
+  const preferPrimary = method === "eth_getLogs";
   let last;
   for (let i = 0; i < tries; i++) {
-    const idx = ((chain._rpcIndex ?? 0) + i) % urls.length;
+    const idx = endpointIndex(chain, i, urls.length, preferPrimary);
     try {
       const json = await post(urls[idx], { jsonrpc: "2.0", id: 1, method, params });
       if (json.error) {
@@ -211,7 +225,7 @@ export async function rpc(chain, method, params, tries = 6) {
         throw e;
       }
       if (!("result" in json)) throw new Error(`rpc ${method} on ${chain.id}: no result`);
-      chain._rpcIndex = idx;
+      if (!preferPrimary) chain._rpcIndex = idx;
       return json.result;
     } catch (e) {
       if (e.final) throw e;
@@ -341,7 +355,7 @@ export async function enrich(chain, activations) {
 // Caller contracts are not visible in logs, and Arbiscan needs a key now.
 export async function usage30d(chain, programs, latest, rpcFn) {
   if (!programs.length) return programs;
-  const call = rpcFn || ((method, params) => rpc(chain, method, params, 2));
+  const call = rpcFn || ((method, params) => rpc(chain, method, params, 4));
   const from = Math.max(0, latest - chain.blocksPerDay * 30);
   // Needs upgrade programs cannot execute, so their event count is
   // zero by construction. Querying all 485 addresses makes public
@@ -567,7 +581,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // malformed data. The workflow repeats this check before committing.
   const outPath = new URL("../public/data.json", import.meta.url).pathname;
   const previous = existsSync(outPath) ? JSON.parse(readFileSync(outPath, "utf8")) : null;
-  const { validatePayload } = await import("./validate.mjs");
   const problems = validatePayload(payload, previous);
   if (problems.length) throw new Error("refusing to publish, data check failed:\n- " + problems.join("\n- "));
   writeFileSync(outPath, JSON.stringify(payload, null, 2));
