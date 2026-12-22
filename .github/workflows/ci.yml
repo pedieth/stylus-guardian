@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Unit, proof and data checks
+        run: node --test test/*.test.mjs
+      - name: Data sanity gate on committed data
+        run: node -e 'import("./src/validate.mjs").then(({validatePayload})=>{const d=require("./public/data.json");const e=validatePayload(d,null,{nowMs:Date.parse(d.generatedAt)});if(e.length){console.error(e.join("\n"));process.exit(1)}console.log("data ok")})'
+      - name: Install browser test tools
+        run: |
+          npm i --no-save --no-package-lock playwright@1.66.1 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+      - name: Browser smoke, accessibility and mobile checks
+        run: node test/smoke.mjs

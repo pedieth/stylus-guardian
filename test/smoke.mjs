@@ -7,6 +7,7 @@ const pw = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const { chromium } = pw.default ?? pw;
 
 const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+const rootHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const axe = readFileSync(process.env.AXE_PATH || createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const fixture = {
   generatedAt: "2026-12-16T00:00:00.000Z", latestBlock: 533746000,
@@ -20,6 +21,9 @@ const fixture = {
   versionRisk: { currentVersion: 3, nextVersion: 4, activeAtRisk: 2 },
   keepaliveCost: { medianDataFeeEth: 0.00009, ethPriceUsd: 1400, medianCostUsd: 0.126, medianCostCents: 12.6 },
   chains: [{ id: "one" }, { id: "nova" }],
+  // daysLeft is stale on purpose: the page must count days live from
+  // expiresAt, not trust the number baked in at scan time.
+  nextExpiries: [{ program: "0x1111111111111111111111111111111111111111", chain: "Arbitrum One", status: "active", expiresAt: "2027-08-20T18:59:55.000Z", daysLeft: 999 }],
   senders: { senderCount: 2, activeSenderCount: 1, needsUpgradeSenderCount: 1, unknownSenderCount: 0, largestSenderPrograms: 2 },
   programs: [
     { program: "0x1111111111111111111111111111111111111111", codeHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version: 3, timeLeftSeconds: 21390545, expiresAt: "2027-08-20T18:59:55.000Z", status: "active", chain: "Arbitrum One", activationSender: "0x4444444444444444444444444444444444444444", events30d: 50, balanceEth: 1.5, verifiedName: "BusyProgram", dataFeeWei: "90000000000000" },
@@ -31,14 +35,23 @@ const fixture = {
 import { createServer } from "node:http";
 const server = createServer((req, res) => {
   if (req.url === "/data.json") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(fixture)); }
+  else if (req.url === "/" || req.url === "/index.html") { res.setHeader("content-type", "text/html"); res.end(rootHtml); }
   else { res.setHeader("content-type", "text/html"); res.end(html); }
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch();
 const page = await browser.newPage();
+// No network: third party requests (web fonts) get an empty answer so
+// the console error check below only sees errors from this page.
+await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.fulfill({ status: 200, body: "", headers: { "access-control-allow-origin": "*", "content-type": "text/css" } }));
 await page.route("**/data.json", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(fixture) }));
 await page.emulateMedia({ colorScheme: "dark" });
+const consoleErrors = [];
+page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
+page.on("pageerror", (e) => consoleErrors.push(e.message));
+// Root URL must send visitors to the dashboard.
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
+await page.waitForURL(/\/public\/$/, { timeout: 5000 });
 // Theme: prefers-color-scheme default, toggle, persistence.
 if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "dark") throw new Error("dark prefers-color-scheme default not applied");
 if ((await page.locator("#theme-toggle").getAttribute("aria-label")) !== "Switch to light theme") throw new Error("theme toggle label wrong in dark theme");
@@ -83,8 +96,16 @@ for (const phrase of [
 ]) {
   if (!bodyText.includes(phrase)) throw new Error(`missing dashboard text: ${phrase}`);
 }
+const expectedDays = Math.floor((Date.parse("2027-08-20T18:59:55.000Z") - Date.now()) / 86400000);
+const nextText = await page.locator("#next-expiry-list").innerText();
+if (nextText.includes("999 days")) throw new Error("next expiries show stale scan-time days left");
+if (!nextText.includes(expectedDays + " days left")) throw new Error(`next expiries days left not live: ${nextText}`);
+const nextLink = await page.locator('#next-expiry-list a').first().getAttribute("href");
+if (!nextLink.startsWith("https://arbiscan.io/address/0x1111")) throw new Error("next expiry link wrong: " + nextLink);
 if (bodyText.includes("UTC UTC")) throw new Error("doubled UTC in dashboard text");
-if (bodyText.includes("best reason to contact teams") || bodyText.includes("If teams do not reply")) throw new Error("internal outreach note on public page");
+for (const sales of ["best reason to contact teams", "If teams do not reply", "Who pays", "Demand test plan", "payer", "outreach list"]) {
+  if (bodyText.includes(sales)) throw new Error("internal sales or outreach line on public page: " + sales);
+}
 if (bodyText.includes("Loading live data")) throw new Error("stale live loading text");
 if (bodyText.includes("_")) throw new Error("underscore in visible dashboard text");
 if (bodyText.includes("—")) throw new Error("em dash in visible dashboard text");
@@ -236,5 +257,6 @@ for (const width of [320, 360, 390]) {
   if (card.display !== "block" && card.display !== "grid") throw new Error(`mobile row is not a card at ${width}px: display ${card.display}`);
   if (card.wrapScrolls) throw new Error(`table wrapper still scrolls sideways at ${width}px`);
 }
+if (consoleErrors.length) throw new Error("console errors: " + consoleErrors.join(" | "));
 await browser.close(); server.close();
 console.log("smoke ok: 3 rows, usage rank, risk banner, cost cents, alerts, Nova, search, groups, UTC, keepalive wallet flow, cast commands, theme toggle persisted, axe clean both themes, no mobile horizontal scroll");

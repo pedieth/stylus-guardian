@@ -5,22 +5,50 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: daily-scan
+  cancel-in-progress: false
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Unit tests
+        run: node --test test/*.test.mjs
       - name: Run scanner
+        # The scanner retries each RPC call with backoff across fallback
+        # endpoints and refuses to write data that fails the sanity gate.
+        # Any failure fails the run, so nothing below runs or commits.
         run: node src/scan.mjs
-      - name: Run tests
-        run: node --test test/scan.test.mjs
+      - name: Data sanity gate against last committed data
+        run: |
+          git show HEAD:public/data.json > /tmp/prev-data.json
+          node src/validate.mjs public/data.json /tmp/prev-data.json
+          for c in one nova; do
+            git show HEAD:data/checkpoint-$c.json > /tmp/prev-$c.json
+            node src/validate.mjs --checkpoint data/checkpoint-$c.json /tmp/prev-$c.json
+          done
+      - name: Tests on fresh data
+        run: node --test test/*.test.mjs
       - name: Commit fresh data
         run: |
           git config user.name "stylus-guardian"
           git config user.email "actions@github.com"
-          git add public/data.json public/alerts data/checkpoint-one.json data/checkpoint-nova.json
-          git diff --cached --quiet || git commit -m "Daily Stylus scan"
-          git push
+          git add -A public/data.json public/alerts data/checkpoint-one.json data/checkpoint-nova.json
+          if git diff --cached --quiet; then echo "No data change"; exit 0; fi
+          git commit -m "Daily Stylus scan"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin main
+          done
+          echo "push failed after 3 tries"; exit 1
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f public/data.json ]; then
+            node -e 'const d=require("./public/data.json");console.log(`Programs ${d.programCount}, active ${d.activeCount}, needs upgrade ${d.needsUpgradeCount}, generated ${d.generatedAt}`)' >> "$GITHUB_STEP_SUMMARY"
+          fi

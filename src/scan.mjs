@@ -27,12 +27,16 @@ export const CHAINS = [
   {
     id: "one", name: "Arbitrum One", chainId: 42161,
     rpc: process.env.ARB_RPC_URL || "https://arb1.arbitrum.io/rpc",
+    fallbackRpcs: ["https://arbitrum-one-rpc.publicnode.com", "https://arbitrum.drpc.org"],
     explorer: "https://arbiscan.io/address/",
     chunk: 2000000, usageChunk: 100000, lookbackBlocks: 220000000, blocksPerDay: 345600,
   },
   {
     id: "nova", name: "Arbitrum Nova", chainId: 42170,
     rpc: process.env.NOVA_RPC_URL || "https://arbitrum-nova-rpc.publicnode.com",
+    // Official Nova RPC caps getLogs at 2000 blocks; log queries split
+    // their range on error, so it still works as a last resort.
+    fallbackRpcs: ["https://arbitrum-nova.drpc.org", "https://nova.arbitrum.io/rpc"],
     explorer: "https://nova.arbiscan.io/address/",
     chunk: 50000, usageChunk: 50000, fromBlock: 74000000, blocksPerDay: 20000,
   },
@@ -171,40 +175,75 @@ export function rssFor(p, generatedAt) {
 `;
 }
 
-async function rpc(chain, method, params, tries = 6) {
-  for (let i = 0; i < tries; i++) {
-    try {
-      const res = await fetch(chain.rpc, {
-        method: "POST",
-        headers: { "content-type": "application/json", "user-agent": "stylus-guardian" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-        signal: AbortSignal.timeout(30000),
-      });
-      const json = await res.json();
-      if (json.error) throw new Error(`rpc ${method} on ${chain.id}: ${json.error.message || "rpc error"}`);
-      return json.result;
-    } catch (e) {
-      if (i === tries - 1) throw e;
-      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
-    }
-  }
+// RPC transport with retries, exponential backoff and fallback
+// endpoints. Each retry moves to the next endpoint, and the last one
+// that answered stays preferred for the rest of the run. JSON-RPC
+// errors that are answers (a revert) are not retried. Every failure
+// path throws, so a dead RPC fails the scan loudly instead of
+// publishing partial data.
+export const RPC_BACKOFF_MS = Number(process.env.SG_RPC_BACKOFF_MS ?? 1000);
+export const rpcUrls = (chain) => [...new Set([chain.rpc, ...(chain.fallbackRpcs || [])].filter(Boolean))];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const backoff = (i) => Math.min(RPC_BACKOFF_MS * 2 ** i, 20000);
+const isAnswer = (err) => err && (err.code === 3 || /revert/i.test(err.message || ""));
+
+async function post(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json", "user-agent": "stylus-guardian" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).host}`);
+  return res.json();
 }
 
-async function rpcBatch(chain, calls) {
-  for (let t = 0; t < 6; t++) {
+export async function rpc(chain, method, params, tries = 6) {
+  const urls = rpcUrls(chain);
+  let last;
+  for (let i = 0; i < tries; i++) {
+    const idx = ((chain._rpcIndex ?? 0) + i) % urls.length;
     try {
-      const res = await fetch(chain.rpc, {
-        method: "POST",
-        headers: { "content-type": "application/json", "user-agent": "stylus-guardian" },
-        body: JSON.stringify(calls.map((c, i) => ({ jsonrpc: "2.0", id: i, method: c[0], params: c[1] }))),
-        signal: AbortSignal.timeout(30000),
-      });
-      const out = await res.json();
-      if (Array.isArray(out)) return out.sort((a, b) => a.id - b.id);
-    } catch {}
-    await new Promise((r) => setTimeout(r, 2000 * (t + 1)));
+      const json = await post(urls[idx], { jsonrpc: "2.0", id: 1, method, params });
+      if (json.error) {
+        const e = new Error(`rpc ${method} on ${chain.id}: ${json.error.message || "rpc error"}`);
+        if (isAnswer(json.error)) { e.final = true; throw e; }
+        throw e;
+      }
+      if (!("result" in json)) throw new Error(`rpc ${method} on ${chain.id}: no result`);
+      chain._rpcIndex = idx;
+      return json.result;
+    } catch (e) {
+      if (e.final) throw e;
+      last = e;
+      if (i < tries - 1) await sleep(backoff(i));
+    }
   }
-  throw new Error(`rpcBatch failed on ${chain.id} after 6 tries, refusing to publish unknown state as fresh data`);
+  throw new Error(`rpc ${method} on ${chain.id} failed after ${tries} tries over ${urls.length} endpoints: ${last?.message}`);
+}
+
+export async function rpcBatch(chain, calls, tries = 6) {
+  const urls = rpcUrls(chain);
+  let last;
+  for (let t = 0; t < tries; t++) {
+    const idx = ((chain._rpcIndex ?? 0) + t) % urls.length;
+    try {
+      const out = await post(urls[idx], calls.map((c, i) => ({ jsonrpc: "2.0", id: i, method: c[0], params: c[1] })));
+      // A batch answer must cover every call exactly once, otherwise
+      // results could be misassigned. Rate limited items count as a
+      // failed batch; reverts are real answers and are kept.
+      if (!Array.isArray(out) || out.length !== calls.length) throw new Error("batch answer incomplete");
+      const ids = new Set(out.map((o) => o.id));
+      if (ids.size !== calls.length || ![...ids].every((id) => Number.isInteger(id) && id >= 0 && id < calls.length)) throw new Error("batch ids mismatch");
+      if (out.some((o) => o.error && !isAnswer(o.error))) throw new Error("batch item error: " + out.find((o) => o.error && !isAnswer(o.error)).error.message);
+      chain._rpcIndex = idx;
+      return out.sort((a, b) => a.id - b.id);
+    } catch (e) {
+      last = e;
+      if (t < tries - 1) await sleep(backoff(t));
+    }
+  }
+  throw new Error(`rpcBatch failed on ${chain.id} after ${tries} tries, refusing to publish unknown state as fresh data: ${last?.message}`);
 }
 
 const callUint = async (chain, selector, argAddress) => {
@@ -212,6 +251,21 @@ const callUint = async (chain, selector, argAddress) => {
   const out = await rpc(chain, "eth_call", [{ to: ARBWASM, data }, "latest"]);
   return Number(BigInt(out));
 };
+
+// Log query that halves its block range when an endpoint refuses a
+// wide range, down to a floor, then fails loudly. Never returns a
+// silent empty list for a range it could not read.
+export async function getLogsSplit(query, lo, hi, floor = 1000) {
+  try {
+    const logs = await query(lo, hi);
+    if (!Array.isArray(logs)) throw new Error("getLogs returned no list");
+    return logs;
+  } catch (e) {
+    if (hi - lo + 1 <= floor) throw new Error(`getLogs failed for blocks ${lo}-${hi}: ${e.message}`);
+    const mid = lo + Math.floor((hi - lo) / 2);
+    return [...await getLogsSplit(query, lo, mid, floor), ...await getLogsSplit(query, mid + 1, hi, floor)];
+  }
+}
 
 export async function scanChain(chain, { checkpointPath, onProgress } = {}) {
   const latest = Number(BigInt(await rpc(chain, "eth_blockNumber", [])));
@@ -223,10 +277,10 @@ export async function scanChain(chain, { checkpointPath, onProgress } = {}) {
   for (let lo = Math.max(state.nextBlock, start); lo <= latest; lo += chain.chunk) {
     const hi = Math.min(lo + chain.chunk - 1, latest);
     for (const [topic, key] of [[TOPIC_ACTIVATED, "activations"], [TOPIC_EXTENDED, "extensions"]]) {
-      const logs = await rpc(chain, "eth_getLogs", [{
+      const logs = await getLogsSplit((a, b) => rpc(chain, "eth_getLogs", [{
         address: ARBWASM, topics: [topic],
-        fromBlock: "0x" + lo.toString(16), toBlock: "0x" + hi.toString(16),
-      }]);
+        fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16),
+      }], 3), lo, hi);
       for (const log of logs) {
         if (key === "activations") state.activations.push(decodeActivatedLog(log));
         else state.extensions.push({ blockNumber: Number(BigInt(log.blockNumber)), txHash: log.transactionHash });
@@ -501,7 +555,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       currentVersion: one.stylusVersion,
       nextVersion: one.stylusVersion + 1,
       activeAtRisk: summarize(allPrograms, totalExtensions).activeCount,
-      note: "Watch chain parameter changes and Arbitrum forum governance. A version bump is the best reason to contact teams.",
+      note: "Watch chain parameter changes and Arbitrum forum governance for any version bump.",
     },
     keepaliveCost: keepaliveCost(allPrograms, price),
     senders: senderSummary(allPrograms),
@@ -509,11 +563,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     chains: chainResults,
     programs: allPrograms,
   };
-  const unknownCount = allPrograms.filter((p) => p.status === "unknown").length;
-  if (unknownCount > allPrograms.length / 10) {
-    throw new Error(`refusing to publish: ${unknownCount} of ${allPrograms.length} programs unknown, RPC state unreadable`);
-  }
+  // Sanity gate: never overwrite good data with empty, partial or
+  // malformed data. The workflow repeats this check before committing.
   const outPath = new URL("../public/data.json", import.meta.url).pathname;
+  const previous = existsSync(outPath) ? JSON.parse(readFileSync(outPath, "utf8")) : null;
+  const { validatePayload } = await import("./validate.mjs");
+  const problems = validatePayload(payload, previous);
+  if (problems.length) throw new Error("refusing to publish, data check failed:\n- " + problems.join("\n- "));
   writeFileSync(outPath, JSON.stringify(payload, null, 2));
   // Static no-account alerts for programs with an expiry date.
   const alertsDir = new URL("../public/alerts/", import.meta.url).pathname;
