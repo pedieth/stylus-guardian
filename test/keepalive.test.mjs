@@ -120,3 +120,45 @@ test("sanity gate rejects a malformed keepalive fee", () => {
   const d = { generatedAt: new Date().toISOString(), programs: [{ program: "0x" + "1".repeat(40), codeHash: H1, status: "active", chain: "Arbitrum One", version: 3, timeLeftSeconds: 10, expiresAt: "2027-08-20T18:59:12.000Z", keepaliveFeeWei: "1e5" }] };
   assert.ok(validatePayload(d).some((e) => e.includes("keepaliveFeeWei")));
 });
+
+// Regression: ArbOS 70 lets an authorized deactivator remove a
+// codehash; ArbWasm then reverts ProgramNotActivated. Before, such
+// programs became "unknown", and a large deactivation would have
+// tripped the 10 percent unknown gate and stopped every daily publish.
+const { statusFromRevert } = await import("../src/scan.mjs");
+const { STATUSES } = await import("../src/validate.mjs");
+
+test("deactivated codehash maps to its own status, not unknown", () => {
+  assert.equal(statusFromRevert("ProgramNotActivated"), "deactivated");
+  assert.equal(statusFromRevert("ProgramNeedsUpgrade"), "needs upgrade");
+  assert.equal(statusFromRevert("ProgramExpired"), "expired");
+  assert.equal(statusFromRevert(null), null);
+  assert.ok(STATUSES.includes("deactivated"));
+});
+
+test("enrich reads ProgramNotActivated from revert data as deactivated", () =>
+  withFetch((url, body) => json(body.map((c) => (c.id % 3 === 2
+    ? { jsonrpc: "2.0", id: c.id, result: "0x0" }
+    : { jsonrpc: "2.0", id: c.id, error: { code: 3, message: "execution reverted", data: "0x6f809c4e" } }))), async () => {
+    const chain = { id: "one", name: "Arbitrum One", chainId: 42161, rpc: "https://a.example" };
+    const [p] = await enrich(chain, [{ program: "0x" + "1".repeat(40), codeHash: H1, version: 3, dataFeeWei: "1" }]);
+    assert.equal(p.status, "deactivated");
+  }));
+
+test("deactivated verdict: affected, off, keepalive cannot help", () => {
+  const v = programVerdict({ program: "0x" + "1".repeat(40), chain: "Arbitrum One", codeHash: H1, version: 3, status: "deactivated", expiresAt: null, dataFeeWei: "1" }, { chainVersion: 3 });
+  assert.equal(v.affected, true);
+  assert.equal(v.running, false);
+  assert.equal(v.keepaliveHelps, false);
+  assert.equal(v.headline, "Affected: deactivated");
+  assert.equal(v.expiresAt, null);
+});
+
+// Regression: Nitro's ProgramKeepalive sets activatedAt to now, so a
+// keepalive resets the expiry to a full window from the call. It does
+// not add a window on top of the time left.
+test("verdict says keepalive resets expiry, it does not stack time", () => {
+  const v = programVerdict({ program: "0x" + "1".repeat(40), chain: "Arbitrum One", codeHash: H1, version: 3, status: "active", expiresAt: "2027-08-20T18:59:12.000Z", dataFeeWei: "1" }, { chainVersion: 3, expiryDays: 365, keepaliveDays: 31 });
+  assert.match(v.reason, /resets its expiry to a full 365 days/);
+  assert.doesNotMatch(v.reason, /another full expiry window/);
+});
