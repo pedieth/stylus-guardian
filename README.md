@@ -44,9 +44,12 @@ curl -s https://pedieth.github.io/stylus-guardian/public/api/v1/program/0x382ede
 - Dashboard (`public/index.html`) is a static page over `public/data.json`: version risk banner, stats, keepalive cost in cents, last updated time, address or codehash search, program, codehash group and most used views, chain, events, balance, UTC expiry and alert links. No account, no tracking.
 - Keepalive button per live program: connects the visitor wallet, switches to the right chain, simulates codehashKeepalive to read the exact fee from the ProgramInsufficientValue revert, then sends with a 20 percent buffer. The precompile refunds any excess in the same transaction. Every row also shows the cast command to verify programTimeLeft, and for live programs the cast send keepalive command, so the dashboard never has to be trusted.
 - Proof (`src/proof.mjs`, report in PROOF.md; running it writes the raw evidence to `data/proof.json`, which is not committed): full census of all Arbitrum One programs, direct calls, ArbWasm views, simulated keepalive, codehash match, log scan before and after the version 3 upgrade block, and before/after archive calls. Read only, public RPC, no keys.
-- Auto update: `.github/workflows/daily-scan.yml` runs the scanner and its tests every day at 05:17 UTC and commits fresh data, which GitHub Pages then serves. The dashboard shows a stale data banner if the data is more than 48 hours old.
+- Auto update: `.github/workflows/daily-scan.yml` runs the scanner and its tests every day at 05:17 UTC. The data commit goes to a `bot/daily-scan` branch, the full CI is dispatched on it, and only a commit whose CI passed is fast-forwarded to `main`, which GitHub Pages then serves. The dashboard shows a stale data banner if the data is more than 48 hours old.
 - Robust daily scan: every RPC call retries with exponential backoff across fallback public endpoints per chain, log queries halve their block range when an endpoint refuses a wide one, and batches are resent in smaller slices to endpoints that cap batch size (the free drpc plan allows 3 calls per batch). A sanity gate (`src/validate.mjs`) checks schema, that headline counts match the program list, that the program count is in range and never falls (activations are append only), that the block height and checkpoints never go backwards, and that unknown statuses stay under 10 percent. The scanner refuses to write data that fails it, and the workflow runs it again against the last committed data before committing, so a failed run fails loudly and never publishes empty or partial data.
-- CI (`.github/workflows/ci.yml`) runs on every push and pull request: unit, proof and robustness tests, the data gate on committed data, and the browser smoke test with axe accessibility checks, mobile widths 320 to 390 px, root redirect and a no console errors check.
+- CI (`.github/workflows/ci.yml`) runs on every pull request, every push to main and every daily data commit, and its two jobs are the required checks for `main`. `test`: unit, regression, proof and robustness tests, the data gate on committed data, and the browser smoke test with axe accessibility checks, mobile widths 320 to 390 px, root redirect and a no console errors check. `lint-security`: ESLint (scanner, verdict module, the dashboard's inline scripts, tests), `npm audit`, `npm audit signatures`, actionlint, zizmor (workflow security), gitleaks (secrets in code and full history) and an offline link and anchor check with lychee. All actions are pinned to commit SHAs; Dependabot proposes weekly updates for actions and the dev tools.
+- CodeQL (`.github/workflows/codeql.yml`) analyses the JavaScript and the workflows on every pull request and weekly.
+- Weekly live check (`.github/workflows/live-check.yml`, `npm run live`): the live site and API files, data freshness (fails if the daily scan stopped publishing), the gate on published data, sampled expiries against `programTimeLeft` on chain, needs upgrade programs still reverting, the published keepalive value simulated with `eth_call` and a balance state override so no ETH is spent, the dashboard rendered in Chromium with no console errors, every external link, and `npm audit` against current advisories. Chain changes that are news rather than bugs (a Stylus version bump, ArbOS 70 deactivation) are reported as warnings.
+- Deactivation: from ArbOS 70 an authorized deactivator can remove a codehash (`DeactivateCodehash`), after which ArbWasm answers `ProgramNotActivated`. Those programs are published as `deactivated` (affected, off, keepalive cannot help) rather than unknown.
 - Keepalive: once a program is at least 31 days old, anyone can call `codehashKeepalive` with the data fee to extend it. It only helps programs on the current Stylus version.
 
 Run it:
@@ -61,8 +64,10 @@ node src/validate.mjs public/data.json
 Browser smoke and accessibility test for the dashboard (fixture data, no network):
 
 ```bash
-npm i --no-save playwright axe-core && npx playwright install chromium
-node test/smoke.mjs
+npm ci && npx playwright install chromium
+npm run smoke
+npm run lint
+npm run live   # read only checks against the live site and Arbitrum RPC
 ```
 
 ## Sources
