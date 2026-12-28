@@ -243,9 +243,24 @@ function groupByCodehash(list){
 }
 function explorer(p){return (p.chain==='Arbitrum Nova'?'https://nova.arbiscan.io/address/':'https://arbiscan.io/address/')+p.program}
 const ARBWASM='0x0000000000000000000000000000000000000071';
-const CHAINS={'Arbitrum One':{chainId:'0xa4b1',rpc:'https://arb1.arbitrum.io/rpc'},'Arbitrum Nova':{chainId:'0xa4ba',rpc:'https://nova.arbitrum.io/rpc'}};
+const CHAINS={'Arbitrum One':{chainId:'0xa4b1',rpc:'https://arb1.arbitrum.io/rpc',explorer:'https://arbiscan.io'},'Arbitrum Nova':{chainId:'0xa4ba',rpc:'https://nova.arbitrum.io/rpc',explorer:'https://nova.arbiscan.io'}};
+// Switch the wallet to the program's chain, adding it first when the
+// wallet does not know it yet (error 4902, common for Nova).
+async function switchChain(name){
+ const chain=CHAINS[name]||CHAINS['Arbitrum One'];
+ try{await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:chain.chainId}]});return true}
+ catch(e){
+  const code=e&&(e.code??(e.data&&e.data.originalError&&e.data.originalError.code));
+  if(code!==4902)return false;
+  try{await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:chain.chainId,chainName:name,nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:[chain.rpc],blockExplorerUrls:[chain.explorer]}]});return true}catch(err){return false}
+ }
+}
 function castCheck(p){const rpc=(CHAINS[p.chain]||CHAINS['Arbitrum One']).rpc;return 'cast call '+ARBWASM+' "programTimeLeft(address)(uint64)" '+p.program+' --rpc-url '+rpc}
-function castKeepalive(p){const rpc=(CHAINS[p.chain]||CHAINS['Arbitrum One']).rpc;return 'cast send '+ARBWASM+' "codehashKeepalive(bytes32)" '+p.codeHash+' --value '+(p.dataFeeWei||'0')+' --rpc-url '+rpc}
+// Fee plus about 20 percent, rounded up to two significant digits. The
+// current keepalive fee drifts from the last activation fee, so a value
+// of exactly the old fee can revert; the precompile refunds any excess.
+function bufferedValue(wei){let f;try{f=BigInt(wei||'0')}catch(e){return '0'}if(f<=0n)return '0';const v=(f*6n+4n)/5n,d=v.toString().length;if(d<=2)return v.toString();const u=10n**BigInt(d-2);return(((v+u-1n)/u)*u).toString()}
+function castKeepalive(p){const rpc=(CHAINS[p.chain]||CHAINS['Arbitrum One']).rpc;return 'cast send '+ARBWASM+' "codehashKeepalive(bytes32)" '+p.codeHash+' --value '+bufferedValue(p.keepaliveFeeWei||p.dataFeeWei)+' --rpc-url '+rpc}
 function icsStamp(date){return date.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z')}
 function calendarFile(p){
  const expiry=new Date(p.expiresAt),warn=new Date(expiry.getTime()-30*86400000),now=new Date();
@@ -282,11 +297,10 @@ async function keepalive(programAddress,button){
  if(!window.ethereum){status.textContent='No wallet found in this browser. Use the cast command in the row instead.';return}
  button.disabled=true;
  try{
-  const chain=CHAINS[p.chain]||CHAINS['Arbitrum One'];
   const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
-  try{await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:chain.chainId}]})}catch(e){status.textContent='Please switch your wallet to '+(p.chain||'Arbitrum One')+' and try again.';return}
+  if(!await switchChain(p.chain||'Arbitrum One')){status.textContent='Please switch your wallet to '+(p.chain||'Arbitrum One')+' and try again.';return}
   const data='0xc689bad5'+p.codeHash.slice(2);
-  let feeWei=BigInt(p.dataFeeWei||'0');
+  let feeWei=BigInt(p.keepaliveFeeWei||p.dataFeeWei||'0');
   try{
    await window.ethereum.request({method:'eth_call',params:[{from:accounts[0],to:ARBWASM,data,value:'0x0'},'latest']});
   }catch(e){
@@ -372,7 +386,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  const risk=d.versionRisk||{currentVersion:d.stylusVersion,nextVersion:d.stylusVersion+1,activeAtRisk:active.length};
  document.getElementById('risk-text').textContent='If the chain moves to Stylus version '+risk.nextVersion+', all '+risk.activeAtRisk+' active programs become needs upgrade overnight and stop running, exactly like the version 2 programs today. Watch chain parameter changes and Arbitrum forum governance for any version bump.';
  const cost=d.keepaliveCost;
- document.getElementById('cost-text').textContent=cost&&cost.medianCostCents!==null?('Median cost to keep a program alive: about $'+(cost.medianCostUsd??cost.medianCostCents/100).toFixed(2)+' ('+cost.medianCostCents.toFixed(1)+' cents at the median data fee of '+cost.medianDataFeeEth.toFixed(6)+' ETH and an ETH price of $'+Math.round(cost.ethPriceUsd)+'). At a few cents, there is no reason to wait.'):'Median cost to keep a program alive: about $0.12.';
+ document.getElementById('cost-text').textContent=cost&&cost.medianCostCents!==null?('Median cost to keep a program alive: about $'+(cost.medianCostUsd??cost.medianCostCents/100).toFixed(2)+' ('+cost.medianCostCents.toFixed(1)+' cents at the median '+(cost.basis==='current keepalive fee of live programs'?'current keepalive fee':'data fee')+' of '+cost.medianDataFeeEth.toFixed(6)+' ETH and an ETH price of $'+Math.round(cost.ethPriceUsd)+'). At a few cents, there is no reason to wait.'):'Median cost to keep a program alive: about $0.12.';
  document.getElementById('upgrade-text').textContent=needsUpgrade.length+' programs are on Stylus version 2 while the chain runs version '+d.stylusVersion+'. Needs upgrade means they are not running now. Keepalive cannot save them, and they have no path back until the Stylus Activation Contract AIP passes and they pass the review gate in Section 4 of that AIP.';
  document.getElementById('expiry-note').textContent=earliest?('The earliest active expiry is '+fmtDateTime(earliest)+', about '+daysToEarliest+' days away. Keepalive for active programs is not urgent yet.'):'No active expiry date is available yet.';
  document.getElementById('extension-note').textContent=(extensions===1?'Only 1 lifetime extension has':'Only '+extensions+' lifetime extensions have')+' ever been recorded on chain. Almost nobody calls keepalive, which is both a sign of need and a sign that teams may not know.';

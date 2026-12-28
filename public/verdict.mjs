@@ -30,6 +30,21 @@ export function daysLeft(iso, nowMs = Date.now()) {
   return Number.isFinite(t) ? Math.max(0, Math.floor((t - nowMs) / 86400000)) : null;
 }
 
+// Value to send with a keepalive: the fee plus a 20 percent buffer,
+// rounded up to two significant digits so the published command does
+// not change with every small drift of the fee. The precompile refunds
+// everything above the fee in the same transaction.
+export function keepaliveValueWei(feeWei) {
+  let fee;
+  try { fee = BigInt(feeWei ?? ""); } catch { return null; }
+  if (fee <= 0n) return null;
+  const v = (fee * 6n + 4n) / 5n;
+  const digits = v.toString().length;
+  if (digits <= 2) return v.toString();
+  const unit = 10n ** BigInt(digits - 2);
+  return (((v + unit - 1n) / unit) * unit).toString();
+}
+
 const feeEth = (wei) => {
   try { const n = Number(BigInt(wei || "0")) / 1e18; return n > 0 ? n : null; } catch { return null; }
 };
@@ -96,16 +111,32 @@ export function programVerdict(p, { chainVersion = null, keepaliveDays = 31 } = 
       ...base, affected: false, running: true, keepaliveHelps: true,
       headline: p.status === "active" ? "Not affected: running" : "Running, expiring soon",
       reason: `Running on the current Stylus version ${p.version}.${urgent} Keepalive extends it by another full expiry window for the data fee, and anyone can call it once the program is ${keepaliveDays} days old. If the chain moves to Stylus version ${(chainVersion ?? p.version) + 1}, it would stop like the version 2 programs did.`,
-      keepalive: {
-        call: `cast send ${ARBWASM} "codehashKeepalive(bytes32)" ${p.codeHash} --value <data fee> --rpc-url ${rpc}`,
-        approxFeeEth: fee,
-      },
+      keepalive: keepaliveInfo(p, rpc, fee),
     };
   }
   return {
     ...base, affected: null, running: null, keepaliveHelps: null,
     headline: "Unknown in the last scan",
     reason: "The last scan could not read this program's state. Run the verify command to check it directly.",
+  };
+}
+
+// Keepalive command for a live program. With the current fee from the
+// scan (keepaliveFeeWei) the command carries a ready value; without it
+// the shape stays as before and the caller fills in the fee.
+function keepaliveInfo(p, rpc, lastFeeEth) {
+  const value = keepaliveValueWei(p.keepaliveFeeWei);
+  if (!value) {
+    return {
+      call: `cast send ${ARBWASM} "codehashKeepalive(bytes32)" ${p.codeHash} --value <data fee> --rpc-url ${rpc}`,
+      approxFeeEth: lastFeeEth,
+    };
+  }
+  return {
+    call: `cast send ${ARBWASM} "codehashKeepalive(bytes32)" ${p.codeHash} --value ${value} --rpc-url ${rpc}`,
+    valueWei: value,
+    approxFeeEth: Number((Number(p.keepaliveFeeWei) / 1e18).toPrecision(2)),
+    note: "The value is the current keepalive fee plus about 20 percent, rounded up. The precompile refunds the excess in the same transaction.",
   };
 }
 

@@ -25,6 +25,42 @@ export const SELECTORS = {
   keepaliveDays: "0x0a936455",
 };
 
+export const KEEPALIVE_SELECTOR = "0xc689bad5"; // codehashKeepalive(bytes32)
+// ArbWasm custom errors (keccak of the signature, first 4 bytes).
+export const REVERT_SELECTORS = {
+  "0x637d968f": "ProgramNeedsUpgrade",      // (uint16 version, uint16 stylusVersion)
+  "0xc9b12e52": "ProgramExpired",           // (uint64 ageInSeconds)
+  "0x6f809c4e": "ProgramNotActivated",      // ()
+  "0x09781ab7": "ProgramInsufficientValue", // (uint256 have, uint256 want)
+  "0x16bd0cf8": "ProgramKeepaliveTooSoon",  // (uint64 ageInSeconds)
+};
+
+// Revert data as RPCs return it: error.data as hex, sometimes nested.
+const revertData = (error) => {
+  for (const d of [error?.data, error?.data?.data]) if (typeof d === "string" && d.startsWith("0x")) return d.toLowerCase();
+  return "";
+};
+
+// Name of an ArbWasm revert. The ABI selector in the revert data is
+// authoritative; the decoded name in the message is a fallback, since
+// not every RPC decodes Nitro's precompile errors into the message.
+export function revertName(error) {
+  if (!error) return null;
+  const sel = revertData(error).slice(0, 10);
+  if (REVERT_SELECTORS[sel]) return REVERT_SELECTORS[sel];
+  const m = /\b(Program[A-Za-z]+)\(/.exec(error.message || "");
+  return m ? m[1] : null;
+}
+
+// Exact keepalive fee from a zero value codehashKeepalive simulation,
+// which reverts with ProgramInsufficientValue(have, want).
+export function insufficientValueWant(error) {
+  const d = revertData(error);
+  if (d.startsWith("0x09781ab7") && d.length >= 138) return BigInt("0x" + d.slice(74, 138)).toString();
+  const m = /ProgramInsufficientValue\(\s*\d+\s*,\s*(\d+)\s*\)/.exec(error?.message || "");
+  return m ? m[1] : null;
+}
+
 // Nova official RPC caps eth_getLogs at 2000 blocks, so Nova uses a public
 // RPC with a 50000 block range. Nova Stylus era starts around block 74M
 // (Sep 2024); One lookback covers Sep 2024 with margin.
@@ -95,6 +131,8 @@ export function summarize(programs, extensionCount = 0) {
   };
 }
 
+const LIVE_STATUSES = ["active", "warning", "critical"];
+
 export function statusFor(timeLeftSeconds, nowSeconds) {
   if (timeLeftSeconds === null) return "unknown";
   if (timeLeftSeconds <= 0) return "expired";
@@ -111,14 +149,21 @@ export function median(values) {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-// Keepalive cost from the median activation data fee, in ETH and USD cents.
+// Keepalive cost in ETH and USD cents: the median current keepalive
+// fee of live programs (read by simulation), else the median last
+// activation data fee when no live fee could be read.
 export function keepaliveCost(programs, ethPriceUsd) {
-  const feesEth = programs
-    .map((p) => Number(BigInt(p.dataFeeWei || "0")) / 1e18)
+  const toEth = (wei) => { try { return Number(BigInt(wei || "0")) / 1e18; } catch { return 0; } };
+  const liveFees = programs
+    .filter((p) => LIVE_STATUSES.includes(p.status) && p.keepaliveFeeWei != null)
+    .map((p) => toEth(p.keepaliveFeeWei))
     .filter((f) => f > 0);
+  const basis = liveFees.length ? "current keepalive fee of live programs" : "last activation data fee";
+  const feesEth = liveFees.length ? liveFees : programs.map((p) => toEth(p.dataFeeWei)).filter((f) => f > 0);
   const medianEth = median(feesEth);
   if (medianEth === null) return null;
   return {
+    basis,
     medianDataFeeEth: medianEth,
     ethPriceUsd,
     medianCostUsd: ethPriceUsd ? medianEth * ethPriceUsd : null,
@@ -154,8 +199,51 @@ async function post(url, body) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(30000),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).host}`);
+  if (!res.ok) {
+    let detail = "";
+    try { detail = (await res.text()).slice(0, 300); } catch {}
+    const e = new Error(`HTTP ${res.status} from ${new URL(url).host}${detail ? ": " + detail : ""}`);
+    e.status = res.status;
+    throw e;
+  }
   return res.json();
+}
+
+// Some free endpoints cap batch size (drpc free plan: "Batch of more
+// than 3 requests are not allowed", HTTP 400 on every larger batch),
+// which made that fallback useless for every batch the scan sends.
+// The cap is learned from the refusal and the batch is resent in
+// slices that fit, keeping each call's original id.
+const batchLimits = new Map();
+export const batchLimitFrom = (message) => {
+  const m = /batch of more than (\d+)/i.exec(message || "") || /batch (?:size )?(?:limit|too large)[^\d]*(\d+)/i.exec(message || "");
+  const n = m ? Number(m[1]) : 0;
+  return n >= 1 ? n : null;
+};
+export async function postBatch(url, body) {
+  const limit = batchLimits.get(url);
+  if (limit && body.length > limit) {
+    const out = [];
+    for (let i = 0; i < body.length; i += limit) {
+      const part = await post(url, body.slice(i, i + limit));
+      if (!Array.isArray(part)) throw new Error(`batch slice answer from ${new URL(url).host} is not a list`);
+      out.push(...part);
+    }
+    return out;
+  }
+  try {
+    const out = await post(url, body);
+    // Some endpoints answer an oversized batch with one error object.
+    if (!Array.isArray(out) && out?.error) {
+      const cap = batchLimitFrom(out.error.message);
+      if (cap && cap < body.length) { batchLimits.set(url, cap); return postBatch(url, body); }
+    }
+    return out;
+  } catch (e) {
+    const cap = batchLimitFrom(e.message);
+    if (cap && cap < body.length && !batchLimits.has(url)) { batchLimits.set(url, cap); return postBatch(url, body); }
+    throw e;
+  }
 }
 
 // Order of endpoints for attempt i. Log queries prefer the primary:
@@ -199,7 +287,7 @@ export async function rpcBatch(chain, calls, tries = 6) {
   for (let t = 0; t < tries; t++) {
     const idx = ((chain._rpcIndex ?? 0) + t) % urls.length;
     try {
-      const out = await post(urls[idx], calls.map((c, i) => ({ jsonrpc: "2.0", id: i, method: c[0], params: c[1] })));
+      const out = await postBatch(urls[idx], calls.map((c, i) => ({ jsonrpc: "2.0", id: i, method: c[0], params: c[1] })));
       // A batch answer must cover every call exactly once, otherwise
       // results could be misassigned. Rate limited items count as a
       // failed batch; reverts are real answers and are kept.
@@ -285,7 +373,7 @@ export async function enrich(chain, activations) {
       if (!a) continue;
       const entry = values.get(a.program) || {};
       if (item.error || !item.result) {
-        if (item.id % 3 === 0) entry.error = item.error?.message || "reverted";
+        if (item.id % 3 === 0) entry.revert = revertName(item.error) || "reverted";
       } else if (item.id % 3 === 0) entry.timeLeft = Number(BigInt(item.result));
       else if (item.id % 3 === 1) entry.version = Number(BigInt(item.result));
       else entry.balanceEth = Number(BigInt(item.result)) / 1e18;
@@ -300,10 +388,43 @@ export async function enrich(chain, activations) {
       version: v.version ?? a.version, timeLeftSeconds: timeLeft,
       balanceEth: v.balanceEth ?? 0, events30d: 0, txs30d: 0, verifiedName: null,
       expiresAt: timeLeft === null ? null : new Date((now + timeLeft) * 1000).toISOString(),
-      status: v.error?.includes("ProgramNeedsUpgrade") ? "needs upgrade" : v.error?.includes("ProgramExpired") ? "expired" : statusFor(timeLeft, now),
+      status: v.revert === "ProgramNeedsUpgrade" ? "needs upgrade" : v.revert === "ProgramExpired" ? "expired" : statusFor(timeLeft, now),
     };
   });
   programs.sort((x, y) => (x.timeLeftSeconds ?? 1e18) - (y.timeLeftSeconds ?? 1e18));
+  return programs;
+}
+
+// Current keepalive fee per live codehash, read by simulating
+// codehashKeepalive with zero value: the precompile reverts with
+// ProgramInsufficientValue(0, fee). Read only, no transaction. The
+// fee follows the chain's data pricer, so it drifts from the last
+// activation fee; a cast command built from the old fee can revert.
+// Failures leave the fee unknown and never break the expiry scan.
+export async function keepaliveFees(chain, programs, batchFn) {
+  const hashes = [...new Set(programs
+    .filter((p) => LIVE_STATUSES.includes(p.status) && /^0x[0-9a-f]{64}$/.test(p.codeHash || ""))
+    .map((p) => p.codeHash))];
+  const call = batchFn || ((calls) => rpcBatch(chain, calls, 4));
+  const fees = new Map();
+  let failed = 0;
+  for (let i = 0; i < hashes.length; i += 10) {
+    const chunk = hashes.slice(i, i + 10);
+    try {
+      const out = await call(chunk.map((h) => ["eth_call", [{ to: ARBWASM, data: KEEPALIVE_SELECTOR + h.slice(2), value: "0x0" }, "latest"]]));
+      for (const item of out) {
+        const hash = chunk[item.id];
+        if (!hash) continue;
+        if (item.error) { const want = insufficientValueWant(item.error); if (want !== null) fees.set(hash, want); }
+        else if (item.result !== undefined) fees.set(hash, "0");
+      }
+      failed = 0;
+    } catch (e) {
+      console.log(`keepaliveFees ${chain.id} batch at ${i} failed, fees stay unknown this run: ${e.message}`);
+      if (++failed >= 3) break;
+    }
+  }
+  for (const p of programs) p.keepaliveFeeWei = LIVE_STATUSES.includes(p.status) ? fees.get(p.codeHash) ?? null : null;
   return programs;
 }
 
@@ -492,6 +613,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // Persist the sender cache in the checkpoint the workflow commits.
     const { latest: _latest, ...checkpointState } = scanned;
     writeFileSync(checkpointPath, JSON.stringify({ ...checkpointState, senders }));
+    programs = await keepaliveFees(chain, programs);
     programs = await usage30d(chain, programs, latest);
     programs = await verifiedNames(chain, programs);
     const ranked = rankPrograms(programs);
