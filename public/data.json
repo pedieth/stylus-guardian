@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-28T14:24:56.877Z",
-  "ethPriceUsd": 1536.12,
+  "generatedAt": "2026-12-28T17:31:15.129Z",
+  "ethPriceUsd": 1544.23,
   "chain": "Arbitrum One",
-  "latestBlock": 537464874,
+  "latestBlock": 537505362,
   "stylusVersion": 3,
   "expiryDays": 365,
   "keepaliveDays": 31,
@@ -13,8 +13,9 @@
   "activeUniqueCodehashCount": 64,
   "needsUpgradeCount": 419,
   "needsUpgradeUniqueCodehashCount": 418,
+  "deactivatedCount": 0,
   "extensionCount": 1,
-  "earliestActiveExpiry": "2027-08-20T18:58:45.000Z",
+  "earliestActiveExpiry": "2027-08-20T18:59:02.000Z",
   "versionRisk": {
     "currentVersion": 3,
     "nextVersion": 4,
@@ -22,10 +23,11 @@
     "note": "Watch chain parameter changes and Arbitrum forum governance for any version bump."
   },
   "keepaliveCost": {
-    "medianDataFeeEth": 0.00008723335819619,
-    "ethPriceUsd": 1536.12,
-    "medianCostUsd": 0.13400090619233138,
-    "medianCostCents": 13.400090619233138
+    "basis": "current keepalive fee of live programs",
+    "medianDataFeeEth": 0.00008721467281408,
+    "ethPriceUsd": 1544.23,
+    "medianCostUsd": 0.13467951419968677,
+    "medianCostCents": 13.467951419968676
   },
   "senders": {
     "senderCount": 82,
@@ -39,70 +41,70 @@
       "program": "0x382ede30fc954bf36e0d23f7125ebf9d0f486602",
       "chain": "Arbitrum One",
       "status": "active",
-      "expiresAt": "2027-08-20T18:58:45.000Z",
+      "expiresAt": "2027-08-20T18:59:02.000Z",
       "daysLeft": 235
     },
     {
       "program": "0x931adbd93695175e6384bc326329a2eb3fc0ab92",
       "chain": "Arbitrum One",
       "status": "active",
-      "expiresAt": "2027-08-20T22:58:33.000Z",
+      "expiresAt": "2027-08-20T22:58:53.000Z",
       "daysLeft": 235
     },
     {
       "program": "0x89ef9d61a63e1a0fac25bdb45bc4a414e61a7844",
       "chain": "Arbitrum One",
       "status": "active",
-      "expiresAt": "2027-08-20T22:58:33.000Z",
+      "expiresAt": "2027-08-20T22:58:53.000Z",
       "daysLeft": 235
     },
     {
       "program": "0x91fe18c3551cb90a921472e80879a624de34b325",
       "chain": "Arbitrum One",
       "status": "active",
-      "expiresAt": "2027-08-20T22:58:33.000Z",
+      "expiresAt": "2027-08-20T22:58:53.000Z",
       "daysLeft": 235
     },
     {
       "program": "0xaff2f129d2bcba4649a54fb516be0cc78288898d",
       "chain": "Arbitrum One",
       "status": "active",
-      "expiresAt": "2027-08-21T12:58:33.000Z",
+      "expiresAt": "2027-08-21T12:58:55.000Z",
       "daysLeft": 235
     },
     {
       "program": "0x00609432cb4ad6a72d7b07e279c27ddcb4682ba4",
       "chain": "Arbitrum One",
       "status": "active",
-      "expiresAt": "2027-08-22T04:58:33.000Z",
+      "expiresAt": "2027-08-22T04:58:53.000Z",
       "daysLeft": 236
     },
     {
       "program": "0x8a1758d3dd3d1049c43bfb1d1fec11fd403d3553",
       "chain": "Arbitrum One",
       "status": "active",
-      "expiresAt": "2027-08-22T19:58:33.000Z",
+      "expiresAt": "2027-08-22T19:58:55.000Z",
       "daysLeft": 237
     },
     {
       "program": "0x9aa8886c64d7b3799f676a41ad8bada77f128603",
       "chain": "Arbitrum One",
       "status": "active",
-      "expiresAt": "2027-08-22T19:58:33.000Z",
+      "expiresAt": "2027-08-22T19:58:55.000Z",
       "daysLeft": 237
     },
     {
       "program": "0x4e69892949f07623f3f59b24ebbb6e7ca2327bbc",
       "chain": "Arbitrum One",
       "status": "active",
-      "expiresAt": "2027-08-22T19:58:33.000Z",
+      "expiresAt": "2027-08-22T19:58:55.000Z",
       "daysLeft": 237
     },
     {
-      "program": "0x66dab1fe11ec22e4700daaa50cdac03fcde9de2e",
+      "program": "0x5b60a793bccac54a2430420e6e8cc814e97ad85e",
       "chain": "Arbitrum One",
       "status": "active",
-      "expiresAt": "2027-08-23T12:58:33.000Z",
+      "expiresAt": "2027-08-23T12:58:53.000Z",
       "daysLeft": 237
     }
   ],
@@ -112,7 +114,7 @@
       "name": "Arbitrum One",
       "chainId": 42161,
       "explorer": "https://arbiscan.io/address/",
-      "latestBlock": 537464874,
+      "latestBlock": 537505362,
       "stylusVersion": 3,
       "expiryDays": 365,
       "keepaliveDays": 31,
@@ -123,8 +125,9 @@
       "activeUniqueCodehashCount": 64,
       "needsUpgradeCount": 416,
       "needsUpgradeUniqueCodehashCount": 416,
+      "deactivatedCount": 0,
       "extensionCount": 1,
-      "earliestActiveExpiry": "2027-08-20T18:58:45.000Z",
+      "earliestActiveExpiry": "2027-08-20T18:59:02.000Z",
       "senders": {
         "senderCount": 81,
         "activeSenderCount": 12,
@@ -133,10 +136,11 @@
         "largestSenderPrograms": 54
       },
       "keepaliveCost": {
-        "medianDataFeeEth": 0.000087221755877531,
-        "ethPriceUsd": 1536.12,
-        "medianCostUsd": 0.1339830836385929,
-        "medianCostCents": 13.39830836385929
+        "basis": "current keepalive fee of live programs",
+        "medianDataFeeEth": 0.00008721467281408,
+        "ethPriceUsd": 1544.23,
+        "medianCostUsd": 0.13467951419968677,
+        "medianCostCents": 13.467951419968676
       },
       "top10": [
         {
@@ -147,7 +151,7 @@
           "events30d": 26,
           "txs30d": 26,
           "balanceEth": 0,
-          "expiresAt": "2027-08-20T18:58:45.000Z"
+          "expiresAt": "2027-08-20T18:59:02.000Z"
         },
         {
           "program": "0xd82611df6c5b3db955acf99bd3fe90e3bf71900b",
@@ -177,7 +181,7 @@
           "events30d": 0,
           "txs30d": 0,
           "balanceEth": 0,
-          "expiresAt": "2027-08-20T22:58:33.000Z"
+          "expiresAt": "2027-08-20T22:58:53.000Z"
         },
         {
           "program": "0x89ef9d61a63e1a0fac25bdb45bc4a414e61a7844",
@@ -187,7 +191,7 @@
           "events30d": 0,
           "txs30d": 0,
           "balanceEth": 0,
-          "expiresAt": "2027-08-20T22:58:33.000Z"
+          "expiresAt": "2027-08-20T22:58:53.000Z"
         },
         {
           "program": "0x91fe18c3551cb90a921472e80879a624de34b325",
@@ -197,7 +201,7 @@
           "events30d": 0,
           "txs30d": 0,
           "balanceEth": 0,
-          "expiresAt": "2027-08-20T22:58:33.000Z"
+          "expiresAt": "2027-08-20T22:58:53.000Z"
         },
         {
           "program": "0xaff2f129d2bcba4649a54fb516be0cc78288898d",
@@ -207,7 +211,7 @@
           "events30d": 0,
           "txs30d": 0,
           "balanceEth": 0,
-          "expiresAt": "2027-08-21T12:58:33.000Z"
+          "expiresAt": "2027-08-21T12:58:55.000Z"
         },
         {
           "program": "0x00609432cb4ad6a72d7b07e279c27ddcb4682ba4",
@@ -217,7 +221,7 @@
           "events30d": 0,
           "txs30d": 0,
           "balanceEth": 0,
-          "expiresAt": "2027-08-22T04:58:33.000Z"
+          "expiresAt": "2027-08-22T04:58:53.000Z"
         },
         {
           "program": "0x8a1758d3dd3d1049c43bfb1d1fec11fd403d3553",
@@ -227,7 +231,7 @@
           "events30d": 0,
           "txs30d": 0,
           "balanceEth": 0,
-          "expiresAt": "2027-08-22T19:58:33.000Z"
+          "expiresAt": "2027-08-22T19:58:55.000Z"
         },
         {
           "program": "0x9aa8886c64d7b3799f676a41ad8bada77f128603",
@@ -237,7 +241,7 @@
           "events30d": 0,
           "txs30d": 0,
           "balanceEth": 0,
-          "expiresAt": "2027-08-22T19:58:33.000Z"
+          "expiresAt": "2027-08-22T19:58:55.000Z"
         }
       ]
     },
@@ -246,7 +250,7 @@
       "name": "Arbitrum Nova",
       "chainId": 42170,
       "explorer": "https://nova.arbiscan.io/address/",
-      "latestBlock": 85299625,
+      "latestBlock": 85299657,
       "stylusVersion": 3,
       "expiryDays": 365,
       "keepaliveDays": 31,
@@ -257,6 +261,7 @@
       "activeUniqueCodehashCount": 0,
       "needsUpgradeCount": 3,
       "needsUpgradeUniqueCodehashCount": 3,
+      "deactivatedCount": 0,
       "extensionCount": 0,
       "earliestActiveExpiry": null,
       "senders": {
@@ -267,10 +272,11 @@
         "largestSenderPrograms": 2
       },
       "keepaliveCost": {
+        "basis": "last activation data fee",
         "medianDataFeeEth": 0.00009550301608089,
-        "ethPriceUsd": 1536.12,
-        "medianCostUsd": 0.14670409306217672,
-        "medianCostCents": 14.670409306217671
+        "ethPriceUsd": 1544.23,
+        "medianCostUsd": 0.14747862252259275,
+        "medianCostCents": 14.747862252259274
       },
       "top10": [
         {
@@ -317,14 +323,15 @@
       "txHash": "0x0856b2b5f8dddeeaf49a5307a6a34c8364c67914df49eff92eb7774bbf150e3c",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20320428,
+      "timeLeftSeconds": 20309267,
       "balanceEth": 0,
       "events30d": 26,
       "txs30d": 26,
       "verifiedName": null,
-      "expiresAt": "2027-08-20T18:58:45.000Z",
+      "expiresAt": "2027-08-20T18:59:02.000Z",
       "status": "active",
       "activationSender": "0x86220a2c3f6423d5aad68b9ce705abc515fd4ab7",
+      "keepaliveFeeWei": "86372493916160",
       "usageRank": 1
     },
     {
@@ -337,14 +344,15 @@
       "txHash": "0xb5616ff19f4100565ead303f721b93c0440a9fc8ab9056c7a1b86f72672ab630",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20334816,
+      "timeLeftSeconds": 20323658,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-20T22:58:33.000Z",
+      "expiresAt": "2027-08-20T22:58:53.000Z",
       "status": "active",
       "activationSender": "0xf879bf165ea8396b1164e842f9dc21442da29a62",
+      "keepaliveFeeWei": "69485324988416",
       "usageRank": 4
     },
     {
@@ -357,14 +365,15 @@
       "txHash": "0x20a23600281bbf9dab0eca889869c7c24fce03f99342ab89430fa845415e46ec",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20334816,
+      "timeLeftSeconds": 20323658,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-20T22:58:33.000Z",
+      "expiresAt": "2027-08-20T22:58:53.000Z",
       "status": "active",
       "activationSender": "0xf879bf165ea8396b1164e842f9dc21442da29a62",
+      "keepaliveFeeWei": "132853742828544",
       "usageRank": 5
     },
     {
@@ -377,14 +386,15 @@
       "txHash": "0x4b6a88ad0c4ee551c386f4650dfda73fa9493b45f9b4f41d1fa468eb0370d6bf",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20334816,
+      "timeLeftSeconds": 20323658,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-20T22:58:33.000Z",
+      "expiresAt": "2027-08-20T22:58:53.000Z",
       "status": "active",
       "activationSender": "0xf879bf165ea8396b1164e842f9dc21442da29a62",
+      "keepaliveFeeWei": "258663635103744",
       "usageRank": 6
     },
     {
@@ -397,14 +407,15 @@
       "txHash": "0x9f4e4f9df019f1c65fb65f102d56e19d0a2960463ebe99a598e091263c030460",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20385216,
+      "timeLeftSeconds": 20374060,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-21T12:58:33.000Z",
+      "expiresAt": "2027-08-21T12:58:55.000Z",
       "status": "active",
       "activationSender": "0x973dff3d05e5c78e2f9baa839b6e311261733c09",
+      "keepaliveFeeWei": "81544080550912",
       "usageRank": 7
     },
     {
@@ -417,14 +428,15 @@
       "txHash": "0xe6b4b5f3cff4e525d35fb25b705f8ebad8cce8cb3062642ccd1812fda1f416ec",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20442816,
+      "timeLeftSeconds": 20431658,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-22T04:58:33.000Z",
+      "expiresAt": "2027-08-22T04:58:53.000Z",
       "status": "active",
       "activationSender": "0x973dff3d05e5c78e2f9baa839b6e311261733c09",
+      "keepaliveFeeWei": "81544080550912",
       "usageRank": 8
     },
     {
@@ -437,14 +449,15 @@
       "txHash": "0x1d762042bd3734e4a1b0485d2d3c572cdfe8f9b2165951dfa34bc031bc1d9ad0",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20496816,
+      "timeLeftSeconds": 20485660,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-22T19:58:33.000Z",
+      "expiresAt": "2027-08-22T19:58:55.000Z",
       "status": "active",
       "activationSender": "0x13b56ea93cb18ae90d7ff6e01cb97c1abfb2b992",
+      "keepaliveFeeWei": "112124794929152",
       "usageRank": 9
     },
     {
@@ -457,14 +470,15 @@
       "txHash": "0x1d6e420534136b9a93c137ef872b1bac73e254c56d5c250991c15074dffabb13",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20496816,
+      "timeLeftSeconds": 20485660,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-22T19:58:33.000Z",
+      "expiresAt": "2027-08-22T19:58:55.000Z",
       "status": "active",
       "activationSender": "0x13b56ea93cb18ae90d7ff6e01cb97c1abfb2b992",
+      "keepaliveFeeWei": "75264647752704",
       "usageRank": 10
     },
     {
@@ -477,35 +491,16 @@
       "txHash": "0xbaa6e17bc0ff8c811e6dd7dcdbee17fd74c5f84b4520bac3a8f0d40c0c2070c9",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20496816,
+      "timeLeftSeconds": 20485660,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-22T19:58:33.000Z",
+      "expiresAt": "2027-08-22T19:58:55.000Z",
       "status": "active",
       "activationSender": "0x13b56ea93cb18ae90d7ff6e01cb97c1abfb2b992",
+      "keepaliveFeeWei": "80248046013440",
       "usageRank": 11
-    },
-    {
-      "codeHash": "0xfc1ec1adf074f0a387464d2b39108d946f15bae21b178ffbf030a013922872ac",
-      "moduleHash": "0x4451b00926613d53e22670f5e32e4456202349c983b7d5296efeff5c61df3b8d",
-      "program": "0x66dab1fe11ec22e4700daaa50cdac03fcde9de2e",
-      "dataFeeWei": "92840914295974",
-      "version": 3,
-      "blockNumber": 497567233,
-      "txHash": "0xaa80298501c73f3a9e74d48f70d8e38870e06df2304cdec69429614501dfcfa0",
-      "chain": "Arbitrum One",
-      "chainId": 42161,
-      "timeLeftSeconds": 20558016,
-      "balanceEth": 0,
-      "events30d": 0,
-      "txs30d": 0,
-      "verifiedName": null,
-      "expiresAt": "2027-08-23T12:58:33.000Z",
-      "status": "active",
-      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
-      "usageRank": 12
     },
     {
       "codeHash": "0x0cb3f538dc4419e23bdbde10c8bb532bb4f7cd81a1fce0da92aa755592587e68",
@@ -517,55 +512,16 @@
       "txHash": "0x1d6670d6ac409c86a07cc15e96483177dcd78a1ff1ac2b0517af5f7287c59f86",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20558016,
+      "timeLeftSeconds": 20546858,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T12:58:33.000Z",
+      "expiresAt": "2027-08-23T12:58:53.000Z",
       "status": "active",
       "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
-      "usageRank": 13
-    },
-    {
-      "codeHash": "0xc44af4caf3733e10f34b58cbf6470d40ab190dfc58aaa9fc20b167e0638f18ca",
-      "moduleHash": "0xfcd0c47d3848d9dcfee3269fcaa3c9e628b39e1907cf8cb391e884a0c99057f8",
-      "program": "0xe421ea1da03c45207437a53fc3b5cea6017f2368",
-      "dataFeeWei": "82048373669220",
-      "version": 3,
-      "blockNumber": 497566867,
-      "txHash": "0x71d8d6086d617356342621b77caf7397a6f933603d623a920c27984c69f6c110",
-      "chain": "Arbitrum One",
-      "chainId": 42161,
-      "timeLeftSeconds": 20558021,
-      "balanceEth": 0,
-      "events30d": 0,
-      "txs30d": 0,
-      "verifiedName": null,
-      "expiresAt": "2027-08-23T12:58:38.000Z",
-      "status": "active",
-      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
-      "usageRank": 14
-    },
-    {
-      "codeHash": "0x53dfe80f35201277b282b2ab61a598157c7bbf58b2bb3053b26c3d14189f336b",
-      "moduleHash": "0xcb6511f4dffe2f683ba0dc527db3e8ee9b6de991b6b629e3866b579090cc3435",
-      "program": "0x5a592a787a925aaf8dfcee8e99c591095bb3045c",
-      "dataFeeWei": "84576482669520",
-      "version": 3,
-      "blockNumber": 497566915,
-      "txHash": "0xc18bdbc3597e86c897f138658ff4808b614c95cb64335200abd53b45d19b3643",
-      "chain": "Arbitrum One",
-      "chainId": 42161,
-      "timeLeftSeconds": 20558021,
-      "balanceEth": 0,
-      "events30d": 0,
-      "txs30d": 0,
-      "verifiedName": null,
-      "expiresAt": "2027-08-23T12:58:38.000Z",
-      "status": "active",
-      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
-      "usageRank": 15
+      "keepaliveFeeWei": "88892849377280",
+      "usageRank": 12
     },
     {
       "codeHash": "0xe087cf0787724fcffee213b3896986b9d3613d95e0ff5541902f87f73292bab9",
@@ -577,15 +533,16 @@
       "txHash": "0x3f6a2aba248296d1ac3c466f89d80eb824400e5784e7603ed1f4d1aeb4abba26",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20558021,
+      "timeLeftSeconds": 20546860,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T12:58:38.000Z",
+      "expiresAt": "2027-08-23T12:58:55.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
-      "usageRank": 16
+      "keepaliveFeeWei": "98741727874048",
+      "usageRank": 13
     },
     {
       "codeHash": "0x2ce37b8789d72d51efddcac8ef101032d1c36c3c43188713e12f5d28013be4ef",
@@ -597,14 +554,78 @@
       "txHash": "0x4c106eaf52bc11eff14598886db627d5fedf04314e6ee480a3fb86a4b8a668d4",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20558021,
+      "timeLeftSeconds": 20546860,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T12:58:38.000Z",
+      "expiresAt": "2027-08-23T12:58:55.000Z",
       "status": "active",
       "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "51447468833792",
+      "usageRank": 14
+    },
+    {
+      "codeHash": "0xfc1ec1adf074f0a387464d2b39108d946f15bae21b178ffbf030a013922872ac",
+      "moduleHash": "0x4451b00926613d53e22670f5e32e4456202349c983b7d5296efeff5c61df3b8d",
+      "program": "0x66dab1fe11ec22e4700daaa50cdac03fcde9de2e",
+      "dataFeeWei": "92840914295974",
+      "version": 3,
+      "blockNumber": 497567233,
+      "txHash": "0xaa80298501c73f3a9e74d48f70d8e38870e06df2304cdec69429614501dfcfa0",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "timeLeftSeconds": 20546860,
+      "balanceEth": 0,
+      "events30d": 0,
+      "txs30d": 0,
+      "verifiedName": null,
+      "expiresAt": "2027-08-23T12:58:55.000Z",
+      "status": "active",
+      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "82938500859904",
+      "usageRank": 15
+    },
+    {
+      "codeHash": "0xc44af4caf3733e10f34b58cbf6470d40ab190dfc58aaa9fc20b167e0638f18ca",
+      "moduleHash": "0xfcd0c47d3848d9dcfee3269fcaa3c9e628b39e1907cf8cb391e884a0c99057f8",
+      "program": "0xe421ea1da03c45207437a53fc3b5cea6017f2368",
+      "dataFeeWei": "82048373669220",
+      "version": 3,
+      "blockNumber": 497566867,
+      "txHash": "0x71d8d6086d617356342621b77caf7397a6f933603d623a920c27984c69f6c110",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "timeLeftSeconds": 20546864,
+      "balanceEth": 0,
+      "events30d": 0,
+      "txs30d": 0,
+      "verifiedName": null,
+      "expiresAt": "2027-08-23T12:58:59.000Z",
+      "status": "active",
+      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "82100032896000",
+      "usageRank": 16
+    },
+    {
+      "codeHash": "0x53dfe80f35201277b282b2ab61a598157c7bbf58b2bb3053b26c3d14189f336b",
+      "moduleHash": "0xcb6511f4dffe2f683ba0dc527db3e8ee9b6de991b6b629e3866b579090cc3435",
+      "program": "0x5a592a787a925aaf8dfcee8e99c591095bb3045c",
+      "dataFeeWei": "84576482669520",
+      "version": 3,
+      "blockNumber": 497566915,
+      "txHash": "0xc18bdbc3597e86c897f138658ff4808b614c95cb64335200abd53b45d19b3643",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "timeLeftSeconds": 20546864,
+      "balanceEth": 0,
+      "events30d": 0,
+      "txs30d": 0,
+      "verifiedName": null,
+      "expiresAt": "2027-08-23T12:58:59.000Z",
+      "status": "active",
+      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "82567509626880",
       "usageRank": 17
     },
     {
@@ -617,14 +638,15 @@
       "txHash": "0xddf0c487cfc31ba3c19e94baec74ad43ae9ede0066187c3d66f3785c12623686",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20558023,
+      "timeLeftSeconds": 20546866,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T12:58:40.000Z",
+      "expiresAt": "2027-08-23T12:59:01.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "88892849377280",
       "usageRank": 18
     },
     {
@@ -637,14 +659,15 @@
       "txHash": "0x4e4486ced1ff72da3399e73ac75ba9f0b71716cbfa8370a6d4d63d5109e00877",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20558028,
+      "timeLeftSeconds": 20546867,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T12:58:45.000Z",
+      "expiresAt": "2027-08-23T12:59:02.000Z",
       "status": "active",
       "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "87125678249984",
       "usageRank": 19
     },
     {
@@ -657,14 +680,15 @@
       "txHash": "0x8726749f71af59028a33ba2fdc00a063a6a470df879ad1346af0dade4932577e",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20558065,
+      "timeLeftSeconds": 20546892,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T12:59:22.000Z",
+      "expiresAt": "2027-08-23T12:59:27.000Z",
       "status": "active",
       "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "60650271035392",
       "usageRank": 20
     },
     {
@@ -677,14 +701,15 @@
       "txHash": "0x90ec3544c93c344451718f2bed95721e64520dd8cbef8049519b32c27f817b77",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20558074,
+      "timeLeftSeconds": 20546898,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T12:59:31.000Z",
+      "expiresAt": "2027-08-23T12:59:33.000Z",
       "status": "active",
       "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "56574370854912",
       "usageRank": 21
     },
     {
@@ -697,7 +722,7 @@
       "txHash": "0x806b7d55bacc502c38ba8ffdd2cf4c74bbe3dd7f84c90980cb7849232968687c",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20558080,
+      "timeLeftSeconds": 20546902,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
@@ -705,27 +730,8 @@
       "expiresAt": "2027-08-23T12:59:37.000Z",
       "status": "active",
       "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "63469292652544",
       "usageRank": 22
-    },
-    {
-      "codeHash": "0x296ecb3520cfa58a052936a0f3b6086ceb09d04f5f09a6848eb30fe4a8b6b3a9",
-      "moduleHash": "0xb3049a86af5d0136ae993caf93aac7e568d78b585ba5c47ff748449bd1dd4e03",
-      "program": "0x5f2ddad64c3b4445ed5cfd6a4adc0b2137e83cd1",
-      "dataFeeWei": "98692858467917",
-      "version": 3,
-      "blockNumber": 497568853,
-      "txHash": "0x764d5cc7e45332ac6b488f1d9a3b8469168764d14f0802c6e901485d55dee332",
-      "chain": "Arbitrum One",
-      "chainId": 42161,
-      "timeLeftSeconds": 20561616,
-      "balanceEth": 0,
-      "events30d": 0,
-      "txs30d": 0,
-      "verifiedName": null,
-      "expiresAt": "2027-08-23T13:58:33.000Z",
-      "status": "active",
-      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
-      "usageRank": 23
     },
     {
       "codeHash": "0x943eadd1a5a1cc76856a6d8b0470729b90c6108640dcc7205b2700279be20383",
@@ -737,15 +743,16 @@
       "txHash": "0x5a224a53ddcc787f937d0fef1c681da48230b4a8b8b492a58193f516f8cd42bf",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20561616,
+      "timeLeftSeconds": 20550458,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T13:58:33.000Z",
+      "expiresAt": "2027-08-23T13:58:53.000Z",
       "status": "active",
       "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
-      "usageRank": 24
+      "keepaliveFeeWei": "95445243273216",
+      "usageRank": 23
     },
     {
       "codeHash": "0x37fe1aa196fc30b96020796b52f831d2fa2ed8e0ed44059929368793341c4c4d",
@@ -757,75 +764,37 @@
       "txHash": "0x9a975e8c5da206891bd6a1e964addf6dbe2818f507c6d47593968159db394b6f",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20561616,
+      "timeLeftSeconds": 20550458,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T13:58:33.000Z",
+      "expiresAt": "2027-08-23T13:58:53.000Z",
       "status": "active",
       "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "95445243273216",
+      "usageRank": 24
+    },
+    {
+      "codeHash": "0x296ecb3520cfa58a052936a0f3b6086ceb09d04f5f09a6848eb30fe4a8b6b3a9",
+      "moduleHash": "0xb3049a86af5d0136ae993caf93aac7e568d78b585ba5c47ff748449bd1dd4e03",
+      "program": "0x5f2ddad64c3b4445ed5cfd6a4adc0b2137e83cd1",
+      "dataFeeWei": "98692858467917",
+      "version": 3,
+      "blockNumber": 497568853,
+      "txHash": "0x764d5cc7e45332ac6b488f1d9a3b8469168764d14f0802c6e901485d55dee332",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "timeLeftSeconds": 20550460,
+      "balanceEth": 0,
+      "events30d": 0,
+      "txs30d": 0,
+      "verifiedName": null,
+      "expiresAt": "2027-08-23T13:58:55.000Z",
+      "status": "active",
+      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "98741727874048",
       "usageRank": 25
-    },
-    {
-      "codeHash": "0x835bab74c7ce821136ab457108941b6d4c675b81202aa67ea226933cba28eb80",
-      "moduleHash": "0x2ff94bbdbaa9f6239bb2d894e4f13877d726a8c7dff80d162cada97a87259b08",
-      "program": "0xd6e58b52d9ca4c4e61d32e4c9169cf316a650c84",
-      "dataFeeWei": "84959260281096",
-      "version": 3,
-      "blockNumber": 497569545,
-      "txHash": "0x2468dcdb859641ce9437eea798c1905dd3c5961d2b29ea58901dc1b015c1b7a0",
-      "chain": "Arbitrum One",
-      "chainId": 42161,
-      "timeLeftSeconds": 20561621,
-      "balanceEth": 0,
-      "events30d": 0,
-      "txs30d": 0,
-      "verifiedName": null,
-      "expiresAt": "2027-08-23T13:58:38.000Z",
-      "status": "active",
-      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
-      "usageRank": 26
-    },
-    {
-      "codeHash": "0x4670e3900407cec67b56d7182a9b681ecbada3019ad85a8295240c405fb07494",
-      "moduleHash": "0xcd80fbb04044d1927dce4047880cf88f22cbb6de8c6e9e95e5dc0fd07d4437a3",
-      "program": "0x364322a4c99a10e4f03ab97b11a2feeae49ef957",
-      "dataFeeWei": "81991642582480",
-      "version": 3,
-      "blockNumber": 497569525,
-      "txHash": "0x6b5606421efe54a15bbe86e14b9208ba3bc4a16fadd20f838f21b5c7b0027daf",
-      "chain": "Arbitrum One",
-      "chainId": 42161,
-      "timeLeftSeconds": 20561621,
-      "balanceEth": 0,
-      "events30d": 0,
-      "txs30d": 0,
-      "verifiedName": null,
-      "expiresAt": "2027-08-23T13:58:38.000Z",
-      "status": "active",
-      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
-      "usageRank": 27
-    },
-    {
-      "codeHash": "0x37fe1aa196fc30b96020796b52f831d2fa2ed8e0ed44059929368793341c4c4d",
-      "moduleHash": "0xf40d1142b3024a4d19510b14667439f1c2820a53b4aea345a154b03ae6996223",
-      "program": "0x18ff22a43e9f4f28f04660041f8bd07f0c6a197a",
-      "dataFeeWei": "95357009625198",
-      "version": 3,
-      "blockNumber": 484719572,
-      "txHash": "0x18a335a5f3bc7ecbf6b9221e97b2b0b02cf8073182fc619c6f46dc3b852dbf3f",
-      "chain": "Arbitrum One",
-      "chainId": 42161,
-      "timeLeftSeconds": 20561621,
-      "balanceEth": 0,
-      "events30d": 0,
-      "txs30d": 0,
-      "verifiedName": null,
-      "expiresAt": "2027-08-23T13:58:38.000Z",
-      "status": "active",
-      "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
-      "usageRank": 28
     },
     {
       "codeHash": "0x0f2561ec9e4051279c06d26a0a4ea84f78fdbc6dc11b14000f7403342436967b",
@@ -837,14 +806,78 @@
       "txHash": "0x5d0c819d68e7ca1315a2a309d6ccec7db442582545d82a5fcd66b0f81293108a",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20561621,
+      "timeLeftSeconds": 20550463,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T13:58:38.000Z",
+      "expiresAt": "2027-08-23T13:58:58.000Z",
       "status": "active",
       "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "98553336029184",
+      "usageRank": 26
+    },
+    {
+      "codeHash": "0x835bab74c7ce821136ab457108941b6d4c675b81202aa67ea226933cba28eb80",
+      "moduleHash": "0x2ff94bbdbaa9f6239bb2d894e4f13877d726a8c7dff80d162cada97a87259b08",
+      "program": "0xd6e58b52d9ca4c4e61d32e4c9169cf316a650c84",
+      "dataFeeWei": "84959260281096",
+      "version": 3,
+      "blockNumber": 497569545,
+      "txHash": "0x2468dcdb859641ce9437eea798c1905dd3c5961d2b29ea58901dc1b015c1b7a0",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "timeLeftSeconds": 20550464,
+      "balanceEth": 0,
+      "events30d": 0,
+      "txs30d": 0,
+      "verifiedName": null,
+      "expiresAt": "2027-08-23T13:58:59.000Z",
+      "status": "active",
+      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "82003429466112",
+      "usageRank": 27
+    },
+    {
+      "codeHash": "0x4670e3900407cec67b56d7182a9b681ecbada3019ad85a8295240c405fb07494",
+      "moduleHash": "0xcd80fbb04044d1927dce4047880cf88f22cbb6de8c6e9e95e5dc0fd07d4437a3",
+      "program": "0x364322a4c99a10e4f03ab97b11a2feeae49ef957",
+      "dataFeeWei": "81991642582480",
+      "version": 3,
+      "blockNumber": 497569525,
+      "txHash": "0x6b5606421efe54a15bbe86e14b9208ba3bc4a16fadd20f838f21b5c7b0027daf",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "timeLeftSeconds": 20550464,
+      "balanceEth": 0,
+      "events30d": 0,
+      "txs30d": 0,
+      "verifiedName": null,
+      "expiresAt": "2027-08-23T13:58:59.000Z",
+      "status": "active",
+      "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "82003429466112",
+      "usageRank": 28
+    },
+    {
+      "codeHash": "0x37fe1aa196fc30b96020796b52f831d2fa2ed8e0ed44059929368793341c4c4d",
+      "moduleHash": "0xf40d1142b3024a4d19510b14667439f1c2820a53b4aea345a154b03ae6996223",
+      "program": "0x18ff22a43e9f4f28f04660041f8bd07f0c6a197a",
+      "dataFeeWei": "95357009625198",
+      "version": 3,
+      "blockNumber": 484719572,
+      "txHash": "0x18a335a5f3bc7ecbf6b9221e97b2b0b02cf8073182fc619c6f46dc3b852dbf3f",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "timeLeftSeconds": 20550464,
+      "balanceEth": 0,
+      "events30d": 0,
+      "txs30d": 0,
+      "verifiedName": null,
+      "expiresAt": "2027-08-23T13:58:59.000Z",
+      "status": "active",
+      "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "95445243273216",
       "usageRank": 29
     },
     {
@@ -857,14 +890,15 @@
       "txHash": "0x529638968a97f32edb132663ca6293be4edc49352cee279d2f47f000703bb255",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20561623,
+      "timeLeftSeconds": 20550465,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-23T13:58:40.000Z",
+      "expiresAt": "2027-08-23T13:59:00.000Z",
       "status": "active",
       "activationSender": "0xa2cfa0e8dd8abd255343c9ab6d36f3306ad3a6ab",
+      "keepaliveFeeWei": "95445243273216",
       "usageRank": 30
     },
     {
@@ -877,14 +911,15 @@
       "txHash": "0x4ff1957c524712153ac6f891d9e3b82461a6ac3472bd4ace97db1bebd9445e6b",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20633623,
+      "timeLeftSeconds": 20622465,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-24T09:58:40.000Z",
+      "expiresAt": "2027-08-24T09:59:00.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "80618172023808",
       "usageRank": 31
     },
     {
@@ -897,14 +932,15 @@
       "txHash": "0x3ad918dd6b9cc9426ddce950a9dc3ce8fc6d32f40b182783c56e3e47a8cf56cb",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 20806416,
+      "timeLeftSeconds": 20795258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-08-26T09:58:33.000Z",
+      "expiresAt": "2027-08-26T09:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "57116439822336",
       "usageRank": 32
     },
     {
@@ -917,14 +953,15 @@
       "txHash": "0x13cd12570c017c96aefc5091aa148806247af3747551403cb3cd597c33b8e57d",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 21400416,
+      "timeLeftSeconds": 21389258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-02T06:58:33.000Z",
+      "expiresAt": "2027-09-02T06:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "86939392406528",
       "usageRank": 33
     },
     {
@@ -937,14 +974,15 @@
       "txHash": "0xb534cf2089b7e52114d06d4145060761a42bfb5f7334542b64f9104de236528c",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 21400416,
+      "timeLeftSeconds": 21389258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-02T06:58:33.000Z",
+      "expiresAt": "2027-09-02T06:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "86939392406528",
       "usageRank": 34
     },
     {
@@ -957,14 +995,15 @@
       "txHash": "0x635f42063864ebb8c67129fda2a289d339a67d1119607299293d7ba1e0d0b168",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 21908014,
+      "timeLeftSeconds": 21896858,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-08T03:58:31.000Z",
+      "expiresAt": "2027-09-08T03:58:53.000Z",
       "status": "active",
       "activationSender": "0xbd65d785dac74eba9effdb357b2dc52fcc26ec7f",
+      "keepaliveFeeWei": "65831113396224",
       "usageRank": 35
     },
     {
@@ -977,14 +1016,15 @@
       "txHash": "0x1565b8916c7662c850ddaa43f339ff96d35d9cbd6abe35421ffb9aabab889a18",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 21940416,
+      "timeLeftSeconds": 21929260,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-08T12:58:33.000Z",
+      "expiresAt": "2027-09-08T12:58:55.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "48930290027520",
       "usageRank": 36
     },
     {
@@ -997,14 +1037,15 @@
       "txHash": "0x49874146489b522b7aff40987c3a1bf8e29dc4929f4b9cfd33f57992294bc5ec",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 21944014,
+      "timeLeftSeconds": 21932858,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-08T13:58:31.000Z",
+      "expiresAt": "2027-09-08T13:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "86372493916160",
       "usageRank": 37
     },
     {
@@ -1017,14 +1058,15 @@
       "txHash": "0x46fc177750c57c1fa66385fcf2d5c43e5486babc6719d0447f639c094ed5dcc1",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 21944014,
+      "timeLeftSeconds": 21932858,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-08T13:58:31.000Z",
+      "expiresAt": "2027-09-08T13:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "85070277304320",
       "usageRank": 38
     },
     {
@@ -1037,14 +1079,15 @@
       "txHash": "0x4957571289b71c9b8d3d3131848a2c44bb31aba672950023e8f68e7a0518efdc",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 22012414,
+      "timeLeftSeconds": 22001258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-09T08:58:31.000Z",
+      "expiresAt": "2027-09-09T08:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "86372493916160",
       "usageRank": 39
     },
     {
@@ -1057,14 +1100,15 @@
       "txHash": "0x9dac4de92cfaac414ce8ee5c36fa8d90cbdcb517c84a59798c1892cb9d11b2e2",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 22016014,
+      "timeLeftSeconds": 22004858,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-09T09:58:31.000Z",
+      "expiresAt": "2027-09-09T09:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87214672814080",
       "usageRank": 40
     },
     {
@@ -1077,14 +1121,15 @@
       "txHash": "0xf2ba83dbcb71fa7d6c37a09955b825396899789699714f16a2f3b0fcda80f557",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 22016014,
+      "timeLeftSeconds": 22004858,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-09T09:58:31.000Z",
+      "expiresAt": "2027-09-09T09:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87684739589120",
       "usageRank": 41
     },
     {
@@ -1097,14 +1142,15 @@
       "txHash": "0x16a5ddfed44455b9075d95396c5e3f711cee67c14ccb008c5fab6fa44f2693b1",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 22016014,
+      "timeLeftSeconds": 22004858,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-09T09:58:31.000Z",
+      "expiresAt": "2027-09-09T09:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87684739589120",
       "usageRank": 42
     },
     {
@@ -1117,14 +1163,15 @@
       "txHash": "0x8695bd9d26addcfd20d22d8ab361e409ead0879e8ff7149a45686cf8b985f45d",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 22624414,
+      "timeLeftSeconds": 22613258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-16T10:58:31.000Z",
+      "expiresAt": "2027-09-16T10:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87311998061568",
       "usageRank": 43
     },
     {
@@ -1137,14 +1184,15 @@
       "txHash": "0xd12fac8369d6a5df85b0b5d44e34689cbf653ee8ad25f6e130e3a4e357199527",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 22725214,
+      "timeLeftSeconds": 22714058,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-17T14:58:31.000Z",
+      "expiresAt": "2027-09-17T14:58:53.000Z",
       "status": "active",
       "activationSender": "0xfeb6034fc7df27df18a3a6bad5fb94c0d3dcb6d5",
+      "keepaliveFeeWei": "48484748046336",
       "usageRank": 44
     },
     {
@@ -1157,14 +1205,15 @@
       "txHash": "0x775435d3fcc2d7f460321dd52cac673f67510b932017336307db6969efd405c4",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 22725214,
+      "timeLeftSeconds": 22714058,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-17T14:58:31.000Z",
+      "expiresAt": "2027-09-17T14:58:53.000Z",
       "status": "active",
       "activationSender": "0xfeb6034fc7df27df18a3a6bad5fb94c0d3dcb6d5",
+      "keepaliveFeeWei": "48218443599872",
       "usageRank": 45
     },
     {
@@ -1177,14 +1226,15 @@
       "txHash": "0xc2acac6beae2f40af5b22379dcea689abf851b23ea0e28a13f8d2f403b3a4c0f",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 22811608,
+      "timeLeftSeconds": 22800458,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-18T14:58:25.000Z",
+      "expiresAt": "2027-09-18T14:58:53.000Z",
       "status": "active",
       "activationSender": "0x1723ca992e66ef02a541ee09503f21ef4029271a",
+      "keepaliveFeeWei": "85167305332736",
       "usageRank": 46
     },
     {
@@ -1197,14 +1247,15 @@
       "txHash": "0x9d8a0fc4d44d4ace3acde27ef86abc6191f161e6daa856cfd55ca75a5ee24feb",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23160808,
+      "timeLeftSeconds": 23149658,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-22T15:58:25.000Z",
+      "expiresAt": "2027-09-22T15:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87311998061568",
       "usageRank": 47
     },
     {
@@ -1217,14 +1268,15 @@
       "txHash": "0xdb90cf93716da813d71932ef21981c7f57ba2ebd3b307b6940b196ad3e747407",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23168008,
+      "timeLeftSeconds": 23156858,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-22T17:58:25.000Z",
+      "expiresAt": "2027-09-22T17:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "86097417314304",
       "usageRank": 48
     },
     {
@@ -1237,14 +1289,15 @@
       "txHash": "0xa2960e49badc0abd820428d8b981d424f854d3cd7dcc030cd72a542eeef8d409",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23232808,
+      "timeLeftSeconds": 23221658,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T11:58:25.000Z",
+      "expiresAt": "2027-09-23T11:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "86283541811200",
       "usageRank": 49
     },
     {
@@ -1257,14 +1310,15 @@
       "txHash": "0x005a49e88f61cf58d5cbbdd051bd6ca1041aa202dc1bbd20ff5ac63f4cdd6adb",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23236408,
+      "timeLeftSeconds": 23225258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T12:58:25.000Z",
+      "expiresAt": "2027-09-23T12:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "86372493916160",
       "usageRank": 50
     },
     {
@@ -1277,14 +1331,15 @@
       "txHash": "0x21bd4272473d2a15ce9fd1ed49a884aaeff6e748422811cc610d5169c836bf67",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23236408,
+      "timeLeftSeconds": 23225258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T12:58:25.000Z",
+      "expiresAt": "2027-09-23T12:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87401001117696",
       "usageRank": 51
     },
     {
@@ -1297,14 +1352,15 @@
       "txHash": "0xa405c942ca0d6aa4671a000ad118bd324f84bfe498036a1d3e0b8a6dc2478281",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23236408,
+      "timeLeftSeconds": 23225258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T12:58:25.000Z",
+      "expiresAt": "2027-09-23T12:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87214672814080",
       "usageRank": 52
     },
     {
@@ -1317,14 +1373,15 @@
       "txHash": "0xf189cbaeb4ef1c5569a392f157c2d45a9916fb7e709f80461da7dfb962cb1277",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23236408,
+      "timeLeftSeconds": 23225258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T12:58:25.000Z",
+      "expiresAt": "2027-09-23T12:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87311998061568",
       "usageRank": 53
     },
     {
@@ -1337,14 +1394,15 @@
       "txHash": "0x891e17fdabf2adb5fed2b0f086ec2f4ca3fb4841eae040a6a008c09c8cb21c83",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23236408,
+      "timeLeftSeconds": 23225258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T12:58:25.000Z",
+      "expiresAt": "2027-09-23T12:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87311998061568",
       "usageRank": 54
     },
     {
@@ -1357,14 +1415,15 @@
       "txHash": "0xe8d12d8330ae9f9e1e89b12efd16d807beb7967c6ae7e00fe47b8376534ed7db",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23240008,
+      "timeLeftSeconds": 23228858,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T13:58:25.000Z",
+      "expiresAt": "2027-09-23T13:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87125678249984",
       "usageRank": 55
     },
     {
@@ -1377,14 +1436,15 @@
       "txHash": "0xe06375a6728660494374bacfd48a3b787c1e6d81cff98baddb24d42b8c98794f",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23243607,
+      "timeLeftSeconds": 23232458,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T14:58:24.000Z",
+      "expiresAt": "2027-09-23T14:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87401001117696",
       "usageRank": 56
     },
     {
@@ -1397,14 +1457,15 @@
       "txHash": "0xdbd3b357ac4777479525c918473578949ba4915eb828433dab67aa88b1bfded3",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23250807,
+      "timeLeftSeconds": 23239658,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T16:58:24.000Z",
+      "expiresAt": "2027-09-23T16:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87773759629312",
       "usageRank": 57
     },
     {
@@ -1417,14 +1478,15 @@
       "txHash": "0xdf5faccdf1824ef83bd9907015c9c617eb7d75d9151f02e6f64e96068cfeb047",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23250807,
+      "timeLeftSeconds": 23239658,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T16:58:24.000Z",
+      "expiresAt": "2027-09-23T16:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87773759629312",
       "usageRank": 58
     },
     {
@@ -1437,14 +1499,15 @@
       "txHash": "0xd970632183db1c255e46050f25053c2e6b02234c84d4f5bf3d37eaf0a3e65c49",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23254407,
+      "timeLeftSeconds": 23243258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T17:58:24.000Z",
+      "expiresAt": "2027-09-23T17:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87498351841280",
       "usageRank": 59
     },
     {
@@ -1457,14 +1520,15 @@
       "txHash": "0x1b0ca0b88b6270b55c64bf6fbdeb4a50469794a3ac5ee019d22f857aa84f573b",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23254407,
+      "timeLeftSeconds": 23243258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T17:58:24.000Z",
+      "expiresAt": "2027-09-23T17:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87773759629312",
       "usageRank": 60
     },
     {
@@ -1477,14 +1541,15 @@
       "txHash": "0xd490e0e2b2c885ec989849180bb3be2e3dc3406b3c354485cace4569cba59167",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23265207,
+      "timeLeftSeconds": 23254058,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T20:58:24.000Z",
+      "expiresAt": "2027-09-23T20:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "87773759629312",
       "usageRank": 61
     },
     {
@@ -1497,14 +1562,15 @@
       "txHash": "0xb9032a6d42e7874102135ef517c9080c40fadab0fa53f0c1a1baec5037e54bd9",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23265207,
+      "timeLeftSeconds": 23254058,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-23T20:58:24.000Z",
+      "expiresAt": "2027-09-23T20:58:53.000Z",
       "status": "active",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": "88519683252224",
       "usageRank": 62
     },
     {
@@ -1517,14 +1583,15 @@
       "txHash": "0x48f8a4eb8629970093c70e250c14037f360b2f380282d11f6e113a17bd408a12",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23646807,
+      "timeLeftSeconds": 23635658,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-28T06:58:24.000Z",
+      "expiresAt": "2027-09-28T06:58:53.000Z",
       "status": "active",
       "activationSender": "0x8a2631c8226d7ea5612798e6e8c34f4dc703d0ac",
+      "keepaliveFeeWei": "112124794929152",
       "usageRank": 63
     },
     {
@@ -1537,14 +1604,15 @@
       "txHash": "0xde82d2d7161ef62f427f13f6f811261b48ba56f6983dbc66463a5196139c8491",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23675607,
+      "timeLeftSeconds": 23664458,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-28T14:58:24.000Z",
+      "expiresAt": "2027-09-28T14:58:53.000Z",
       "status": "active",
       "activationSender": "0x596cb11f0cc64cb24ab11ac5eab5ee7e32de74b1",
+      "keepaliveFeeWei": "106315293127680",
       "usageRank": 64
     },
     {
@@ -1557,14 +1625,15 @@
       "txHash": "0xed4d2044fb22e081ebdbcee2e492f9abbbd1ef9f1df02f764e8ad832147e05df",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23675607,
+      "timeLeftSeconds": 23664458,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-28T14:58:24.000Z",
+      "expiresAt": "2027-09-28T14:58:53.000Z",
       "status": "active",
       "activationSender": "0x596cb11f0cc64cb24ab11ac5eab5ee7e32de74b1",
+      "keepaliveFeeWei": "105556426777600",
       "usageRank": 65
     },
     {
@@ -1577,14 +1646,15 @@
       "txHash": "0x28be5ed33aa90e5b0e8f27c033e34e5e55e482c4eb2584e9d75c0e416bdb438a",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23740406,
+      "timeLeftSeconds": 23729258,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-09-29T08:58:23.000Z",
+      "expiresAt": "2027-09-29T08:58:53.000Z",
       "status": "active",
       "activationSender": "0x596cb11f0cc64cb24ab11ac5eab5ee7e32de74b1",
+      "keepaliveFeeWei": "105556426777600",
       "usageRank": 66
     },
     {
@@ -1597,14 +1667,15 @@
       "txHash": "0x59c91b7ca7918c6fd3f1352d7b562402068c471da29bfff53825d11415a5c3b0",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 23916806,
+      "timeLeftSeconds": 23905658,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-10-01T09:58:23.000Z",
+      "expiresAt": "2027-10-01T09:58:53.000Z",
       "status": "active",
       "activationSender": "0x596cb11f0cc64cb24ab11ac5eab5ee7e32de74b1",
+      "keepaliveFeeWei": "106025644257280",
       "usageRank": 67
     },
     {
@@ -1617,14 +1688,15 @@
       "txHash": "0x5f6709663524a61a0f3ff45185cccb2e306f7f606b8d96b947db44622f410313",
       "chain": "Arbitrum One",
       "chainId": 42161,
-      "timeLeftSeconds": 26206421,
+      "timeLeftSeconds": 26195263,
       "balanceEth": 0,
       "events30d": 0,
       "txs30d": 0,
       "verifiedName": null,
-      "expiresAt": "2027-10-27T21:58:38.000Z",
+      "expiresAt": "2027-10-27T21:58:58.000Z",
       "status": "active",
       "activationSender": "0xc8c724faf86a649aea0f062ba713deae61a2d8fd",
+      "keepaliveFeeWei": "120463636434944",
       "usageRank": 68
     },
     {
@@ -1645,6 +1717,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x555dba122f3a2525f7d5660e9402114a0190ca59",
+      "keepaliveFeeWei": null,
       "usageRank": 69
     },
     {
@@ -1665,6 +1738,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 70
     },
     {
@@ -1685,6 +1759,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 71
     },
     {
@@ -1705,6 +1780,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 72
     },
     {
@@ -1725,6 +1801,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 73
     },
     {
@@ -1745,6 +1822,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 74
     },
     {
@@ -1765,6 +1843,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 75
     },
     {
@@ -1785,6 +1864,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 76
     },
     {
@@ -1805,6 +1885,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 77
     },
     {
@@ -1825,6 +1906,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 78
     },
     {
@@ -1845,6 +1927,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 79
     },
     {
@@ -1865,6 +1948,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 80
     },
     {
@@ -1885,6 +1969,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 81
     },
     {
@@ -1905,6 +1990,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 82
     },
     {
@@ -1925,6 +2011,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 83
     },
     {
@@ -1945,6 +2032,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 84
     },
     {
@@ -1965,6 +2053,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 85
     },
     {
@@ -1985,6 +2074,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 86
     },
     {
@@ -2005,6 +2095,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 87
     },
     {
@@ -2025,6 +2116,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 88
     },
     {
@@ -2045,6 +2137,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 89
     },
     {
@@ -2065,6 +2158,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 90
     },
     {
@@ -2085,6 +2179,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 91
     },
     {
@@ -2105,6 +2200,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 92
     },
     {
@@ -2125,6 +2221,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 93
     },
     {
@@ -2145,6 +2242,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 94
     },
     {
@@ -2165,6 +2263,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 95
     },
     {
@@ -2185,6 +2284,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 96
     },
     {
@@ -2205,6 +2305,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 97
     },
     {
@@ -2225,6 +2326,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x555dba122f3a2525f7d5660e9402114a0190ca59",
+      "keepaliveFeeWei": null,
       "usageRank": 98
     },
     {
@@ -2245,6 +2347,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x555dba122f3a2525f7d5660e9402114a0190ca59",
+      "keepaliveFeeWei": null,
       "usageRank": 99
     },
     {
@@ -2265,6 +2368,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5204a80e3c4f48e7d213c2deb23cdcc9c0b75692",
+      "keepaliveFeeWei": null,
       "usageRank": 100
     },
     {
@@ -2285,6 +2389,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5204a80e3c4f48e7d213c2deb23cdcc9c0b75692",
+      "keepaliveFeeWei": null,
       "usageRank": 101
     },
     {
@@ -2305,6 +2410,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5204a80e3c4f48e7d213c2deb23cdcc9c0b75692",
+      "keepaliveFeeWei": null,
       "usageRank": 102
     },
     {
@@ -2325,6 +2431,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x555dba122f3a2525f7d5660e9402114a0190ca59",
+      "keepaliveFeeWei": null,
       "usageRank": 103
     },
     {
@@ -2345,6 +2452,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x555dba122f3a2525f7d5660e9402114a0190ca59",
+      "keepaliveFeeWei": null,
       "usageRank": 104
     },
     {
@@ -2365,6 +2473,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x555dba122f3a2525f7d5660e9402114a0190ca59",
+      "keepaliveFeeWei": null,
       "usageRank": 105
     },
     {
@@ -2385,6 +2494,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x555dba122f3a2525f7d5660e9402114a0190ca59",
+      "keepaliveFeeWei": null,
       "usageRank": 106
     },
     {
@@ -2405,6 +2515,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x555dba122f3a2525f7d5660e9402114a0190ca59",
+      "keepaliveFeeWei": null,
       "usageRank": 107
     },
     {
@@ -2425,6 +2536,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 108
     },
     {
@@ -2445,6 +2557,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 109
     },
     {
@@ -2465,6 +2578,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 110
     },
     {
@@ -2485,6 +2599,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 111
     },
     {
@@ -2505,6 +2620,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 112
     },
     {
@@ -2525,6 +2641,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 113
     },
     {
@@ -2545,6 +2662,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 114
     },
     {
@@ -2565,6 +2683,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 115
     },
     {
@@ -2585,6 +2704,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 116
     },
     {
@@ -2605,6 +2725,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 117
     },
     {
@@ -2625,6 +2746,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 118
     },
     {
@@ -2645,6 +2767,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 119
     },
     {
@@ -2665,6 +2788,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 120
     },
     {
@@ -2685,6 +2809,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 121
     },
     {
@@ -2705,6 +2830,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 122
     },
     {
@@ -2725,6 +2851,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 123
     },
     {
@@ -2745,6 +2872,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 124
     },
     {
@@ -2765,6 +2893,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 125
     },
     {
@@ -2785,6 +2914,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 126
     },
     {
@@ -2805,6 +2935,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 127
     },
     {
@@ -2825,6 +2956,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 128
     },
     {
@@ -2845,6 +2977,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xca1d46a6fe5cd933440d70f16af000797b1aab5b",
+      "keepaliveFeeWei": null,
       "usageRank": 129
     },
     {
@@ -2865,6 +2998,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 130
     },
     {
@@ -2885,6 +3019,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 131
     },
     {
@@ -2905,6 +3040,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9a4834c232923d7ff5f8f52741546e14097c2b24",
+      "keepaliveFeeWei": null,
       "usageRank": 132
     },
     {
@@ -2925,6 +3061,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9a4834c232923d7ff5f8f52741546e14097c2b24",
+      "keepaliveFeeWei": null,
       "usageRank": 133
     },
     {
@@ -2945,6 +3082,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 134
     },
     {
@@ -2965,6 +3103,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 135
     },
     {
@@ -2985,6 +3124,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 136
     },
     {
@@ -3005,6 +3145,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 137
     },
     {
@@ -3025,6 +3166,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 138
     },
     {
@@ -3045,6 +3187,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 139
     },
     {
@@ -3065,6 +3208,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 140
     },
     {
@@ -3085,6 +3229,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 141
     },
     {
@@ -3105,6 +3250,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x0ef431fbb10f9ec1d5046f726198d0a2bd1d45ee",
+      "keepaliveFeeWei": null,
       "usageRank": 142
     },
     {
@@ -3125,6 +3271,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x0ef431fbb10f9ec1d5046f726198d0a2bd1d45ee",
+      "keepaliveFeeWei": null,
       "usageRank": 143
     },
     {
@@ -3145,6 +3292,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 144
     },
     {
@@ -3165,6 +3313,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x0ef431fbb10f9ec1d5046f726198d0a2bd1d45ee",
+      "keepaliveFeeWei": null,
       "usageRank": 145
     },
     {
@@ -3185,6 +3334,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x0ef431fbb10f9ec1d5046f726198d0a2bd1d45ee",
+      "keepaliveFeeWei": null,
       "usageRank": 146
     },
     {
@@ -3205,6 +3355,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 147
     },
     {
@@ -3225,6 +3376,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x0ef431fbb10f9ec1d5046f726198d0a2bd1d45ee",
+      "keepaliveFeeWei": null,
       "usageRank": 148
     },
     {
@@ -3245,6 +3397,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 149
     },
     {
@@ -3265,6 +3418,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 150
     },
     {
@@ -3285,6 +3439,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 151
     },
     {
@@ -3305,6 +3460,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 152
     },
     {
@@ -3325,6 +3481,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 153
     },
     {
@@ -3345,6 +3502,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 154
     },
     {
@@ -3365,6 +3523,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 155
     },
     {
@@ -3385,6 +3544,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x315e6c09d888805977ffe42dc7d78266b4bb29bb",
+      "keepaliveFeeWei": null,
       "usageRank": 156
     },
     {
@@ -3405,6 +3565,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 157
     },
     {
@@ -3425,6 +3586,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 158
     },
     {
@@ -3445,6 +3607,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x4936fc69789c5902aabfeb76222f72c65a8354fa",
+      "keepaliveFeeWei": null,
       "usageRank": 159
     },
     {
@@ -3465,6 +3628,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x4936fc69789c5902aabfeb76222f72c65a8354fa",
+      "keepaliveFeeWei": null,
       "usageRank": 160
     },
     {
@@ -3485,6 +3649,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xf02225b8fb5874d7140c60be4f068f0233025e84",
+      "keepaliveFeeWei": null,
       "usageRank": 161
     },
     {
@@ -3505,6 +3670,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1f46676b60eb105207c05aec04ec3fe9bdc7a431",
+      "keepaliveFeeWei": null,
       "usageRank": 162
     },
     {
@@ -3525,6 +3691,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 163
     },
     {
@@ -3545,6 +3712,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 164
     },
     {
@@ -3565,6 +3733,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x796a837c78326ba693847deebd7811d6b6854c56",
+      "keepaliveFeeWei": null,
       "usageRank": 165
     },
     {
@@ -3585,6 +3754,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 166
     },
     {
@@ -3605,6 +3775,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 167
     },
     {
@@ -3625,6 +3796,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 168
     },
     {
@@ -3645,6 +3817,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 169
     },
     {
@@ -3665,6 +3838,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 170
     },
     {
@@ -3685,6 +3859,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 171
     },
     {
@@ -3705,6 +3880,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 172
     },
     {
@@ -3725,6 +3901,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 173
     },
     {
@@ -3745,6 +3922,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 174
     },
     {
@@ -3765,6 +3943,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 175
     },
     {
@@ -3785,6 +3964,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 176
     },
     {
@@ -3805,6 +3985,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 177
     },
     {
@@ -3825,6 +4006,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 178
     },
     {
@@ -3845,6 +4027,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 179
     },
     {
@@ -3865,6 +4048,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 180
     },
     {
@@ -3885,6 +4069,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 181
     },
     {
@@ -3905,6 +4090,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 182
     },
     {
@@ -3925,6 +4111,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 183
     },
     {
@@ -3945,6 +4132,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5e6ec80060998bc4053a0a695b1b13d22829a0db",
+      "keepaliveFeeWei": null,
       "usageRank": 184
     },
     {
@@ -3965,6 +4153,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xbb69824e9b41c1f4cf32e1567deb6b2c9bae861d",
+      "keepaliveFeeWei": null,
       "usageRank": 185
     },
     {
@@ -3985,6 +4174,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xbb69824e9b41c1f4cf32e1567deb6b2c9bae861d",
+      "keepaliveFeeWei": null,
       "usageRank": 186
     },
     {
@@ -4005,6 +4195,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xbb69824e9b41c1f4cf32e1567deb6b2c9bae861d",
+      "keepaliveFeeWei": null,
       "usageRank": 187
     },
     {
@@ -4025,6 +4216,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xbb69824e9b41c1f4cf32e1567deb6b2c9bae861d",
+      "keepaliveFeeWei": null,
       "usageRank": 188
     },
     {
@@ -4045,6 +4237,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xbb69824e9b41c1f4cf32e1567deb6b2c9bae861d",
+      "keepaliveFeeWei": null,
       "usageRank": 189
     },
     {
@@ -4065,6 +4258,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xbb69824e9b41c1f4cf32e1567deb6b2c9bae861d",
+      "keepaliveFeeWei": null,
       "usageRank": 190
     },
     {
@@ -4085,6 +4279,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x662918a918f0a5ac6b61d80c3c7052e48510c317",
+      "keepaliveFeeWei": null,
       "usageRank": 191
     },
     {
@@ -4105,6 +4300,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x662918a918f0a5ac6b61d80c3c7052e48510c317",
+      "keepaliveFeeWei": null,
       "usageRank": 192
     },
     {
@@ -4125,6 +4321,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x662918a918f0a5ac6b61d80c3c7052e48510c317",
+      "keepaliveFeeWei": null,
       "usageRank": 193
     },
     {
@@ -4145,6 +4342,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x662918a918f0a5ac6b61d80c3c7052e48510c317",
+      "keepaliveFeeWei": null,
       "usageRank": 194
     },
     {
@@ -4165,6 +4363,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1dcd3343edf47d81a3317ec737f4d53d80ecf600",
+      "keepaliveFeeWei": null,
       "usageRank": 195
     },
     {
@@ -4185,6 +4384,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x662918a918f0a5ac6b61d80c3c7052e48510c317",
+      "keepaliveFeeWei": null,
       "usageRank": 196
     },
     {
@@ -4205,6 +4405,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x98854fe596ef5c1819b29313013d1a6b5a8e3b41",
+      "keepaliveFeeWei": null,
       "usageRank": 197
     },
     {
@@ -4225,6 +4426,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 198
     },
     {
@@ -4245,6 +4447,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x707e55a12557e89915d121932f83deeef09e5d70",
+      "keepaliveFeeWei": null,
       "usageRank": 199
     },
     {
@@ -4265,6 +4468,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x812922c33079c3e2324d25ef0352a2220686c2ac",
+      "keepaliveFeeWei": null,
       "usageRank": 200
     },
     {
@@ -4285,6 +4489,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2dc10f6d2ed3c9f30498fccec002f77734932676",
+      "keepaliveFeeWei": null,
       "usageRank": 201
     },
     {
@@ -4305,6 +4510,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9fb20168a25c56c2b19f336de07d9c4600e22066",
+      "keepaliveFeeWei": null,
       "usageRank": 202
     },
     {
@@ -4325,6 +4531,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9fb20168a25c56c2b19f336de07d9c4600e22066",
+      "keepaliveFeeWei": null,
       "usageRank": 203
     },
     {
@@ -4345,6 +4552,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 204
     },
     {
@@ -4365,6 +4573,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 205
     },
     {
@@ -4385,6 +4594,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 206
     },
     {
@@ -4405,6 +4615,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb16b9e9fcb7165a2af00009100e89f001800001d",
+      "keepaliveFeeWei": null,
       "usageRank": 207
     },
     {
@@ -4425,6 +4636,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 208
     },
     {
@@ -4445,6 +4657,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 209
     },
     {
@@ -4465,6 +4678,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 210
     },
     {
@@ -4485,6 +4699,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 211
     },
     {
@@ -4505,6 +4720,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 212
     },
     {
@@ -4525,6 +4741,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 213
     },
     {
@@ -4545,6 +4762,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 214
     },
     {
@@ -4565,6 +4783,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc1ffa3654140bd8ef216f06dcdfa479d7ce66f9b",
+      "keepaliveFeeWei": null,
       "usageRank": 215
     },
     {
@@ -4585,6 +4804,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 216
     },
     {
@@ -4605,6 +4825,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 217
     },
     {
@@ -4625,6 +4846,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 218
     },
     {
@@ -4645,6 +4867,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 219
     },
     {
@@ -4665,6 +4888,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x36b6e7ae2098d2c8bef7fce3e7bffb27c1efdf08",
+      "keepaliveFeeWei": null,
       "usageRank": 220
     },
     {
@@ -4685,6 +4909,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 221
     },
     {
@@ -4705,6 +4930,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 222
     },
     {
@@ -4725,6 +4951,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 223
     },
     {
@@ -4745,6 +4972,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 224
     },
     {
@@ -4765,6 +4993,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 225
     },
     {
@@ -4785,6 +5014,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 226
     },
     {
@@ -4805,6 +5035,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x40c93020a2964dc79456443b938d0ca556117317",
+      "keepaliveFeeWei": null,
       "usageRank": 2
     },
     {
@@ -4825,6 +5056,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x798145a40a8a2a5be8a6958fafeb5a7d0d61722b",
+      "keepaliveFeeWei": null,
       "usageRank": 227
     },
     {
@@ -4845,6 +5077,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 228
     },
     {
@@ -4865,6 +5098,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 229
     },
     {
@@ -4885,6 +5119,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 230
     },
     {
@@ -4905,6 +5140,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 231
     },
     {
@@ -4925,6 +5161,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 232
     },
     {
@@ -4945,6 +5182,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 233
     },
     {
@@ -4965,6 +5203,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 234
     },
     {
@@ -4985,6 +5224,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 235
     },
     {
@@ -5005,6 +5245,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 236
     },
     {
@@ -5025,6 +5266,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 237
     },
     {
@@ -5045,6 +5287,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 238
     },
     {
@@ -5065,6 +5308,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 239
     },
     {
@@ -5085,6 +5329,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 240
     },
     {
@@ -5105,6 +5350,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 241
     },
     {
@@ -5125,6 +5371,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x98854fe596ef5c1819b29313013d1a6b5a8e3b41",
+      "keepaliveFeeWei": null,
       "usageRank": 242
     },
     {
@@ -5145,6 +5392,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 243
     },
     {
@@ -5165,6 +5413,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 244
     },
     {
@@ -5185,6 +5434,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 245
     },
     {
@@ -5205,6 +5455,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x7c76be9b1e711bf93725082042e83d9a56e7c594",
+      "keepaliveFeeWei": null,
       "usageRank": 246
     },
     {
@@ -5225,6 +5476,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 247
     },
     {
@@ -5245,6 +5497,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 248
     },
     {
@@ -5265,6 +5518,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 249
     },
     {
@@ -5285,6 +5539,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 250
     },
     {
@@ -5305,6 +5560,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x94085a4ae3a8d36e8b8dd4a7a32637258408fe64",
+      "keepaliveFeeWei": null,
       "usageRank": 251
     },
     {
@@ -5325,6 +5581,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x8109607fbc195d16ea30c2ef77d9e32ca1878ba5",
+      "keepaliveFeeWei": null,
       "usageRank": 252
     },
     {
@@ -5345,6 +5602,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xed888d33db1bd4f076ba86638f80c14aada9c2fa",
+      "keepaliveFeeWei": null,
       "usageRank": 253
     },
     {
@@ -5365,6 +5623,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 254
     },
     {
@@ -5385,6 +5644,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 255
     },
     {
@@ -5405,6 +5665,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 256
     },
     {
@@ -5425,6 +5686,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 257
     },
     {
@@ -5445,6 +5707,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 258
     },
     {
@@ -5465,6 +5728,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 259
     },
     {
@@ -5485,6 +5749,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 260
     },
     {
@@ -5505,6 +5770,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 261
     },
     {
@@ -5525,6 +5791,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 262
     },
     {
@@ -5545,6 +5812,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 263
     },
     {
@@ -5565,6 +5833,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 264
     },
     {
@@ -5585,6 +5854,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 265
     },
     {
@@ -5605,6 +5875,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 266
     },
     {
@@ -5625,6 +5896,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 267
     },
     {
@@ -5645,6 +5917,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 268
     },
     {
@@ -5665,6 +5938,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 269
     },
     {
@@ -5685,6 +5959,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 270
     },
     {
@@ -5705,6 +5980,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 271
     },
     {
@@ -5725,6 +6001,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 272
     },
     {
@@ -5745,6 +6022,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 273
     },
     {
@@ -5765,6 +6043,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 274
     },
     {
@@ -5785,6 +6064,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 275
     },
     {
@@ -5805,6 +6085,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 276
     },
     {
@@ -5825,6 +6106,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 277
     },
     {
@@ -5845,6 +6127,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 278
     },
     {
@@ -5865,6 +6148,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 279
     },
     {
@@ -5885,6 +6169,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x101e5c50aed7b0f99ada88bc3febfc3bc3dc093e",
+      "keepaliveFeeWei": null,
       "usageRank": 280
     },
     {
@@ -5905,6 +6190,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x7161a32888fabae393ef7df9b805fb9cd938a8f3",
+      "keepaliveFeeWei": null,
       "usageRank": 281
     },
     {
@@ -5925,6 +6211,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 282
     },
     {
@@ -5945,6 +6232,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 283
     },
     {
@@ -5965,6 +6253,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 284
     },
     {
@@ -5985,6 +6274,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 285
     },
     {
@@ -6005,6 +6295,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 286
     },
     {
@@ -6025,6 +6316,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 287
     },
     {
@@ -6045,6 +6337,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 288
     },
     {
@@ -6065,6 +6358,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 289
     },
     {
@@ -6085,6 +6379,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x65849a4ac55ac8d6bac80ace96c788e8bb316400",
+      "keepaliveFeeWei": null,
       "usageRank": 290
     },
     {
@@ -6105,6 +6400,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc822b263ae0328a24c5f2f543be7c7d229ac26d1",
+      "keepaliveFeeWei": null,
       "usageRank": 291
     },
     {
@@ -6125,6 +6421,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xf5412558d977915d56d8b4d3773871142d379e74",
+      "keepaliveFeeWei": null,
       "usageRank": 292
     },
     {
@@ -6145,6 +6442,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xd05a5702c212819791996c5de2cb3741a14d764d",
+      "keepaliveFeeWei": null,
       "usageRank": 293
     },
     {
@@ -6165,6 +6463,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xd05a5702c212819791996c5de2cb3741a14d764d",
+      "keepaliveFeeWei": null,
       "usageRank": 294
     },
     {
@@ -6185,6 +6484,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc778bc57d7376f08326cba9044b4b89fd38742a0",
+      "keepaliveFeeWei": null,
       "usageRank": 295
     },
     {
@@ -6205,6 +6505,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc778bc57d7376f08326cba9044b4b89fd38742a0",
+      "keepaliveFeeWei": null,
       "usageRank": 296
     },
     {
@@ -6225,6 +6526,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc778bc57d7376f08326cba9044b4b89fd38742a0",
+      "keepaliveFeeWei": null,
       "usageRank": 297
     },
     {
@@ -6245,6 +6547,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc778bc57d7376f08326cba9044b4b89fd38742a0",
+      "keepaliveFeeWei": null,
       "usageRank": 298
     },
     {
@@ -6265,6 +6568,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xd98c75fb5c90a5a7819820660065c05c5f962e8c",
+      "keepaliveFeeWei": null,
       "usageRank": 299
     },
     {
@@ -6285,6 +6589,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xd98c75fb5c90a5a7819820660065c05c5f962e8c",
+      "keepaliveFeeWei": null,
       "usageRank": 300
     },
     {
@@ -6305,6 +6610,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xd98c75fb5c90a5a7819820660065c05c5f962e8c",
+      "keepaliveFeeWei": null,
       "usageRank": 301
     },
     {
@@ -6325,6 +6631,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xeea68146be3f32ed574d7dfbf56d24ea957ed26e",
+      "keepaliveFeeWei": null,
       "usageRank": 302
     },
     {
@@ -6345,6 +6652,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb2320e380b475c15b97410c2c294df21c8427bf4",
+      "keepaliveFeeWei": null,
       "usageRank": 303
     },
     {
@@ -6365,6 +6673,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9fb89d8a8e43a0551a10566df2a4cb22c14b6510",
+      "keepaliveFeeWei": null,
       "usageRank": 304
     },
     {
@@ -6385,6 +6694,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb2320e380b475c15b97410c2c294df21c8427bf4",
+      "keepaliveFeeWei": null,
       "usageRank": 305
     },
     {
@@ -6405,6 +6715,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9fb89d8a8e43a0551a10566df2a4cb22c14b6510",
+      "keepaliveFeeWei": null,
       "usageRank": 306
     },
     {
@@ -6425,6 +6736,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x08133625b80ecccb07d154572afa3043cd515247",
+      "keepaliveFeeWei": null,
       "usageRank": 307
     },
     {
@@ -6445,6 +6757,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9fb89d8a8e43a0551a10566df2a4cb22c14b6510",
+      "keepaliveFeeWei": null,
       "usageRank": 308
     },
     {
@@ -6465,6 +6778,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xa06edd15b6a99d182ad806a8218743e9fbefca4c",
+      "keepaliveFeeWei": null,
       "usageRank": 309
     },
     {
@@ -6485,6 +6799,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9fb89d8a8e43a0551a10566df2a4cb22c14b6510",
+      "keepaliveFeeWei": null,
       "usageRank": 310
     },
     {
@@ -6505,6 +6820,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9fb89d8a8e43a0551a10566df2a4cb22c14b6510",
+      "keepaliveFeeWei": null,
       "usageRank": 311
     },
     {
@@ -6525,6 +6841,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb2320e380b475c15b97410c2c294df21c8427bf4",
+      "keepaliveFeeWei": null,
       "usageRank": 312
     },
     {
@@ -6545,6 +6862,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x75fb6f23f030839976c1d255d41dfdde90415c21",
+      "keepaliveFeeWei": null,
       "usageRank": 313
     },
     {
@@ -6565,6 +6883,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb2320e380b475c15b97410c2c294df21c8427bf4",
+      "keepaliveFeeWei": null,
       "usageRank": 314
     },
     {
@@ -6585,6 +6904,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x75fb6f23f030839976c1d255d41dfdde90415c21",
+      "keepaliveFeeWei": null,
       "usageRank": 315
     },
     {
@@ -6605,6 +6925,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x75fb6f23f030839976c1d255d41dfdde90415c21",
+      "keepaliveFeeWei": null,
       "usageRank": 3
     },
     {
@@ -6625,6 +6946,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1da2ce71c789e43775c374920b345998b1f72abc",
+      "keepaliveFeeWei": null,
       "usageRank": 316
     },
     {
@@ -6645,6 +6967,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9fb89d8a8e43a0551a10566df2a4cb22c14b6510",
+      "keepaliveFeeWei": null,
       "usageRank": 317
     },
     {
@@ -6665,6 +6988,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x74d33faf6d01bd61e3530959b6eb27b889ec8e83",
+      "keepaliveFeeWei": null,
       "usageRank": 318
     },
     {
@@ -6685,6 +7009,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1da2ce71c789e43775c374920b345998b1f72abc",
+      "keepaliveFeeWei": null,
       "usageRank": 319
     },
     {
@@ -6705,6 +7030,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x1fde40a4046eda0ca0539dd6c77abf8933b94260",
+      "keepaliveFeeWei": null,
       "usageRank": 320
     },
     {
@@ -6725,6 +7051,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9fb89d8a8e43a0551a10566df2a4cb22c14b6510",
+      "keepaliveFeeWei": null,
       "usageRank": 321
     },
     {
@@ -6745,6 +7072,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb2320e380b475c15b97410c2c294df21c8427bf4",
+      "keepaliveFeeWei": null,
       "usageRank": 322
     },
     {
@@ -6765,6 +7093,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb2320e380b475c15b97410c2c294df21c8427bf4",
+      "keepaliveFeeWei": null,
       "usageRank": 323
     },
     {
@@ -6785,6 +7114,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb2320e380b475c15b97410c2c294df21c8427bf4",
+      "keepaliveFeeWei": null,
       "usageRank": 324
     },
     {
@@ -6805,6 +7135,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb2320e380b475c15b97410c2c294df21c8427bf4",
+      "keepaliveFeeWei": null,
       "usageRank": 325
     },
     {
@@ -6825,6 +7156,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 326
     },
     {
@@ -6845,6 +7177,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 327
     },
     {
@@ -6865,6 +7198,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 328
     },
     {
@@ -6885,6 +7219,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 329
     },
     {
@@ -6905,6 +7240,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 330
     },
     {
@@ -6925,6 +7261,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 331
     },
     {
@@ -6945,6 +7282,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 332
     },
     {
@@ -6965,6 +7303,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 333
     },
     {
@@ -6985,6 +7324,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 334
     },
     {
@@ -7005,6 +7345,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 335
     },
     {
@@ -7025,6 +7366,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 336
     },
     {
@@ -7045,6 +7387,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb2320e380b475c15b97410c2c294df21c8427bf4",
+      "keepaliveFeeWei": null,
       "usageRank": 337
     },
     {
@@ -7065,6 +7408,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 338
     },
     {
@@ -7085,6 +7429,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x640662f6fc74a55ac692d123655f7effe9597414",
+      "keepaliveFeeWei": null,
       "usageRank": 339
     },
     {
@@ -7105,6 +7450,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x640662f6fc74a55ac692d123655f7effe9597414",
+      "keepaliveFeeWei": null,
       "usageRank": 340
     },
     {
@@ -7125,6 +7471,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x640662f6fc74a55ac692d123655f7effe9597414",
+      "keepaliveFeeWei": null,
       "usageRank": 341
     },
     {
@@ -7145,6 +7492,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 342
     },
     {
@@ -7165,6 +7513,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 343
     },
     {
@@ -7185,6 +7534,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 344
     },
     {
@@ -7205,6 +7555,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 345
     },
     {
@@ -7225,6 +7576,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 346
     },
     {
@@ -7245,6 +7597,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 347
     },
     {
@@ -7265,6 +7618,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 348
     },
     {
@@ -7285,6 +7639,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 349
     },
     {
@@ -7305,6 +7660,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x9217bb4af4429eb4d61a78b65b99b3688723ab86",
+      "keepaliveFeeWei": null,
       "usageRank": 350
     },
     {
@@ -7325,6 +7681,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xdaabdaac8073a7dabdc96f6909e8476ab4001b34",
+      "keepaliveFeeWei": null,
       "usageRank": 351
     },
     {
@@ -7345,6 +7702,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xdaabdaac8073a7dabdc96f6909e8476ab4001b34",
+      "keepaliveFeeWei": null,
       "usageRank": 352
     },
     {
@@ -7365,6 +7723,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xc81c1dd02b7d93d59708e59dc27ffdcc0db0470f",
+      "keepaliveFeeWei": null,
       "usageRank": 353
     },
     {
@@ -7385,6 +7744,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 354
     },
     {
@@ -7405,6 +7765,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 355
     },
     {
@@ -7425,6 +7786,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xda789373ae16592833e01f233e45b11089a9996b",
+      "keepaliveFeeWei": null,
       "usageRank": 356
     },
     {
@@ -7445,6 +7807,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xda789373ae16592833e01f233e45b11089a9996b",
+      "keepaliveFeeWei": null,
       "usageRank": 357
     },
     {
@@ -7465,6 +7828,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xda789373ae16592833e01f233e45b11089a9996b",
+      "keepaliveFeeWei": null,
       "usageRank": 358
     },
     {
@@ -7485,6 +7849,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 359
     },
     {
@@ -7505,6 +7870,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 360
     },
     {
@@ -7525,6 +7891,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6674f423c9c7c41eb159cb7adfdb42cadb2374a1",
+      "keepaliveFeeWei": null,
       "usageRank": 361
     },
     {
@@ -7545,6 +7912,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5041839c78d0a999fab0feb2942e770d235a6583",
+      "keepaliveFeeWei": null,
       "usageRank": 362
     },
     {
@@ -7565,6 +7933,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5041839c78d0a999fab0feb2942e770d235a6583",
+      "keepaliveFeeWei": null,
       "usageRank": 363
     },
     {
@@ -7585,6 +7954,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5041839c78d0a999fab0feb2942e770d235a6583",
+      "keepaliveFeeWei": null,
       "usageRank": 364
     },
     {
@@ -7605,6 +7975,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5041839c78d0a999fab0feb2942e770d235a6583",
+      "keepaliveFeeWei": null,
       "usageRank": 365
     },
     {
@@ -7625,6 +7996,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5041839c78d0a999fab0feb2942e770d235a6583",
+      "keepaliveFeeWei": null,
       "usageRank": 366
     },
     {
@@ -7645,6 +8017,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x990ac0a7dacf32a7e079b4085ec1a5fbd15e4068",
+      "keepaliveFeeWei": null,
       "usageRank": 367
     },
     {
@@ -7665,6 +8038,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x990ac0a7dacf32a7e079b4085ec1a5fbd15e4068",
+      "keepaliveFeeWei": null,
       "usageRank": 368
     },
     {
@@ -7685,6 +8059,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x990ac0a7dacf32a7e079b4085ec1a5fbd15e4068",
+      "keepaliveFeeWei": null,
       "usageRank": 369
     },
     {
@@ -7705,6 +8080,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 370
     },
     {
@@ -7725,6 +8101,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 371
     },
     {
@@ -7745,6 +8122,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 372
     },
     {
@@ -7765,6 +8143,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 373
     },
     {
@@ -7785,6 +8164,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 374
     },
     {
@@ -7805,6 +8185,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 375
     },
     {
@@ -7825,6 +8206,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 376
     },
     {
@@ -7845,6 +8227,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 377
     },
     {
@@ -7865,6 +8248,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 378
     },
     {
@@ -7885,6 +8269,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 379
     },
     {
@@ -7905,6 +8290,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 380
     },
     {
@@ -7925,6 +8311,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 381
     },
     {
@@ -7945,6 +8332,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x929f9bab85d85962d9fd3a53b2bbc19761a291d3",
+      "keepaliveFeeWei": null,
       "usageRank": 382
     },
     {
@@ -7965,6 +8353,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xef4c317f15017532977c2a7b59c0e0f377a51591",
+      "keepaliveFeeWei": null,
       "usageRank": 383
     },
     {
@@ -7985,6 +8374,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x929f9bab85d85962d9fd3a53b2bbc19761a291d3",
+      "keepaliveFeeWei": null,
       "usageRank": 384
     },
     {
@@ -8005,6 +8395,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x929f9bab85d85962d9fd3a53b2bbc19761a291d3",
+      "keepaliveFeeWei": null,
       "usageRank": 385
     },
     {
@@ -8025,6 +8416,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x929f9bab85d85962d9fd3a53b2bbc19761a291d3",
+      "keepaliveFeeWei": null,
       "usageRank": 386
     },
     {
@@ -8045,6 +8437,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xd27acb4e6b04374f058afca1d537cef449a39144",
+      "keepaliveFeeWei": null,
       "usageRank": 387
     },
     {
@@ -8065,6 +8458,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xd27acb4e6b04374f058afca1d537cef449a39144",
+      "keepaliveFeeWei": null,
       "usageRank": 388
     },
     {
@@ -8085,6 +8479,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xd27acb4e6b04374f058afca1d537cef449a39144",
+      "keepaliveFeeWei": null,
       "usageRank": 389
     },
     {
@@ -8105,6 +8500,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 390
     },
     {
@@ -8125,6 +8521,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 391
     },
     {
@@ -8145,6 +8542,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x929f9bab85d85962d9fd3a53b2bbc19761a291d3",
+      "keepaliveFeeWei": null,
       "usageRank": 392
     },
     {
@@ -8165,6 +8563,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x929f9bab85d85962d9fd3a53b2bbc19761a291d3",
+      "keepaliveFeeWei": null,
       "usageRank": 393
     },
     {
@@ -8185,6 +8584,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 394
     },
     {
@@ -8205,6 +8605,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 395
     },
     {
@@ -8225,6 +8626,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 396
     },
     {
@@ -8245,6 +8647,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 397
     },
     {
@@ -8265,6 +8668,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 398
     },
     {
@@ -8285,6 +8689,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 399
     },
     {
@@ -8305,6 +8710,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 400
     },
     {
@@ -8325,6 +8731,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 401
     },
     {
@@ -8345,6 +8752,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 402
     },
     {
@@ -8365,6 +8773,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 403
     },
     {
@@ -8385,6 +8794,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 404
     },
     {
@@ -8405,6 +8815,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 405
     },
     {
@@ -8425,6 +8836,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 406
     },
     {
@@ -8445,6 +8857,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 407
     },
     {
@@ -8465,6 +8878,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 408
     },
     {
@@ -8485,6 +8899,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 409
     },
     {
@@ -8505,6 +8920,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 410
     },
     {
@@ -8525,6 +8941,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x3a80bbc41abd52533a88ddaea2eabc66b90636be",
+      "keepaliveFeeWei": null,
       "usageRank": 411
     },
     {
@@ -8545,6 +8962,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 412
     },
     {
@@ -8565,6 +8983,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 413
     },
     {
@@ -8585,6 +9004,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 414
     },
     {
@@ -8605,6 +9025,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 415
     },
     {
@@ -8625,6 +9046,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 416
     },
     {
@@ -8645,6 +9067,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 417
     },
     {
@@ -8665,6 +9088,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 418
     },
     {
@@ -8685,6 +9109,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 419
     },
     {
@@ -8705,6 +9130,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 420
     },
     {
@@ -8725,6 +9151,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 421
     },
     {
@@ -8745,6 +9172,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 422
     },
     {
@@ -8765,6 +9193,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 423
     },
     {
@@ -8785,6 +9214,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 424
     },
     {
@@ -8805,6 +9235,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 425
     },
     {
@@ -8825,6 +9256,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 426
     },
     {
@@ -8845,6 +9277,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 427
     },
     {
@@ -8865,6 +9298,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 428
     },
     {
@@ -8885,6 +9319,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xe0596dda7890f9eac73a2ced59e1f46f272961a4",
+      "keepaliveFeeWei": null,
       "usageRank": 429
     },
     {
@@ -8905,6 +9340,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xa01a8e7afcc13b89f882b284fd10c60dfb3a2f89",
+      "keepaliveFeeWei": null,
       "usageRank": 430
     },
     {
@@ -8925,6 +9361,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xa01a8e7afcc13b89f882b284fd10c60dfb3a2f89",
+      "keepaliveFeeWei": null,
       "usageRank": 431
     },
     {
@@ -8945,6 +9382,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2a006d3a3a81075d42ea34caf381a881b7e165b9",
+      "keepaliveFeeWei": null,
       "usageRank": 432
     },
     {
@@ -8965,6 +9403,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2a006d3a3a81075d42ea34caf381a881b7e165b9",
+      "keepaliveFeeWei": null,
       "usageRank": 433
     },
     {
@@ -8985,6 +9424,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2a006d3a3a81075d42ea34caf381a881b7e165b9",
+      "keepaliveFeeWei": null,
       "usageRank": 434
     },
     {
@@ -9005,6 +9445,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2a006d3a3a81075d42ea34caf381a881b7e165b9",
+      "keepaliveFeeWei": null,
       "usageRank": 435
     },
     {
@@ -9025,6 +9466,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2a006d3a3a81075d42ea34caf381a881b7e165b9",
+      "keepaliveFeeWei": null,
       "usageRank": 436
     },
     {
@@ -9045,6 +9487,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2a006d3a3a81075d42ea34caf381a881b7e165b9",
+      "keepaliveFeeWei": null,
       "usageRank": 437
     },
     {
@@ -9065,6 +9508,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2a006d3a3a81075d42ea34caf381a881b7e165b9",
+      "keepaliveFeeWei": null,
       "usageRank": 438
     },
     {
@@ -9085,6 +9529,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2a006d3a3a81075d42ea34caf381a881b7e165b9",
+      "keepaliveFeeWei": null,
       "usageRank": 439
     },
     {
@@ -9105,6 +9550,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2a006d3a3a81075d42ea34caf381a881b7e165b9",
+      "keepaliveFeeWei": null,
       "usageRank": 440
     },
     {
@@ -9125,6 +9571,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x2a006d3a3a81075d42ea34caf381a881b7e165b9",
+      "keepaliveFeeWei": null,
       "usageRank": 441
     },
     {
@@ -9145,6 +9592,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 442
     },
     {
@@ -9165,6 +9613,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xa86b9655644e2b76be863664eea7ac5db3f8fc89",
+      "keepaliveFeeWei": null,
       "usageRank": 443
     },
     {
@@ -9185,6 +9634,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xa86b9655644e2b76be863664eea7ac5db3f8fc89",
+      "keepaliveFeeWei": null,
       "usageRank": 444
     },
     {
@@ -9205,6 +9655,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xa86b9655644e2b76be863664eea7ac5db3f8fc89",
+      "keepaliveFeeWei": null,
       "usageRank": 445
     },
     {
@@ -9225,6 +9676,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xa86b9655644e2b76be863664eea7ac5db3f8fc89",
+      "keepaliveFeeWei": null,
       "usageRank": 446
     },
     {
@@ -9245,6 +9697,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x7465e1044384c4a608e43b3f71ef13ef764ac067",
+      "keepaliveFeeWei": null,
       "usageRank": 447
     },
     {
@@ -9265,6 +9718,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x7465e1044384c4a608e43b3f71ef13ef764ac067",
+      "keepaliveFeeWei": null,
       "usageRank": 448
     },
     {
@@ -9285,6 +9739,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x7465e1044384c4a608e43b3f71ef13ef764ac067",
+      "keepaliveFeeWei": null,
       "usageRank": 449
     },
     {
@@ -9305,6 +9760,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x092106703ade19bf7a638ad371f8f6c25831f349",
+      "keepaliveFeeWei": null,
       "usageRank": 450
     },
     {
@@ -9325,6 +9781,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5e6ec80060998bc4053a0a695b1b13d22829a0db",
+      "keepaliveFeeWei": null,
       "usageRank": 451
     },
     {
@@ -9345,6 +9802,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5e6ec80060998bc4053a0a695b1b13d22829a0db",
+      "keepaliveFeeWei": null,
       "usageRank": 452
     },
     {
@@ -9365,6 +9823,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 453
     },
     {
@@ -9385,6 +9844,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 454
     },
     {
@@ -9405,6 +9865,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 455
     },
     {
@@ -9425,6 +9886,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 456
     },
     {
@@ -9445,6 +9907,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x7447e0d626a26aee34dad19b4fc0b4ac4432698f",
+      "keepaliveFeeWei": null,
       "usageRank": 457
     },
     {
@@ -9465,6 +9928,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x7447e0d626a26aee34dad19b4fc0b4ac4432698f",
+      "keepaliveFeeWei": null,
       "usageRank": 458
     },
     {
@@ -9485,6 +9949,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 459
     },
     {
@@ -9505,6 +9970,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 460
     },
     {
@@ -9525,6 +9991,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 461
     },
     {
@@ -9545,6 +10012,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 462
     },
     {
@@ -9565,6 +10033,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 463
     },
     {
@@ -9585,6 +10054,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 464
     },
     {
@@ -9605,6 +10075,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb64138aaa800176529a46f3fd779dfbeca221ab6",
+      "keepaliveFeeWei": null,
       "usageRank": 465
     },
     {
@@ -9625,6 +10096,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xb3b5d63ede446772371292168c14f626187b82f3",
+      "keepaliveFeeWei": null,
       "usageRank": 466
     },
     {
@@ -9645,6 +10117,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xaaae5f94cba76e5d0d17e7d9ea3e4150876820df",
+      "keepaliveFeeWei": null,
       "usageRank": 467
     },
     {
@@ -9665,6 +10138,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xaaae5f94cba76e5d0d17e7d9ea3e4150876820df",
+      "keepaliveFeeWei": null,
       "usageRank": 468
     },
     {
@@ -9685,6 +10159,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0xd3aaff3dedfc4e32b51b3a0dae0fa7a83d707274",
+      "keepaliveFeeWei": null,
       "usageRank": 469
     },
     {
@@ -9705,6 +10180,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x13b56ea93cb18ae90d7ff6e01cb97c1abfb2b992",
+      "keepaliveFeeWei": null,
       "usageRank": 470
     },
     {
@@ -9725,6 +10201,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x13b56ea93cb18ae90d7ff6e01cb97c1abfb2b992",
+      "keepaliveFeeWei": null,
       "usageRank": 471
     },
     {
@@ -9745,6 +10222,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6a5a9f09dfbcb035de305b7cd533f3e014539064",
+      "keepaliveFeeWei": null,
       "usageRank": 472
     },
     {
@@ -9765,6 +10243,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6a5a9f09dfbcb035de305b7cd533f3e014539064",
+      "keepaliveFeeWei": null,
       "usageRank": 473
     },
     {
@@ -9785,6 +10264,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 474
     },
     {
@@ -9805,6 +10285,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 475
     },
     {
@@ -9825,6 +10306,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 476
     },
     {
@@ -9845,6 +10327,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 477
     },
     {
@@ -9865,6 +10348,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 478
     },
     {
@@ -9885,6 +10369,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 479
     },
     {
@@ -9905,6 +10390,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 480
     },
     {
@@ -9925,6 +10411,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x6221a9c005f6e47eb398fd867784cacfdcfff4e7",
+      "keepaliveFeeWei": null,
       "usageRank": 481
     },
     {
@@ -9945,6 +10432,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x973dff3d05e5c78e2f9baa839b6e311261733c09",
+      "keepaliveFeeWei": null,
       "usageRank": 482
     },
     {
@@ -9965,6 +10453,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x4a3f30f65c43225fea4b11a55aec82581c13f22f",
+      "keepaliveFeeWei": null,
       "usageRank": 1
     },
     {
@@ -9985,6 +10474,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5e6ec80060998bc4053a0a695b1b13d22829a0db",
+      "keepaliveFeeWei": null,
       "usageRank": 2
     },
     {
@@ -10005,6 +10495,7 @@
       "expiresAt": null,
       "status": "needs upgrade",
       "activationSender": "0x5e6ec80060998bc4053a0a695b1b13d22829a0db",
+      "keepaliveFeeWei": null,
       "usageRank": 3
     }
   ]
