@@ -135,7 +135,7 @@ try {
   const tab = await browser.newPage();
   // Web fonts are cosmetic and a third party; a slow font host must
   // not fail the check.
-  await tab.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: "text/css", body: "" }));
+  await tab.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (r) => r.fulfill({ status: 200, contentType: "text/css", body: "" }));
   const errors = [];
   tab.on("pageerror", (e) => errors.push(e.message));
   tab.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -153,8 +153,7 @@ try {
     const verdict = await tab.locator("#check-result").textContent();
     if (!verdict.includes(target.program) || !/Not affected|Running/.test(verdict)) fail("checker permalink from the site root did not show the verdict");
   }
-  const real = errors.filter((e) => !/fonts\.(googleapis|gstatic)\.com/.test(e));
-  if (real.length) fail("console errors: " + real.join(" | "));
+  if (errors.length) fail("console errors: " + errors.join(" | "));
   else ok(`dashboard renders ${rows} rows and the checker permalink, no console errors`);
 } finally {
   await browser.close();
