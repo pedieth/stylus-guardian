@@ -251,6 +251,30 @@ await page.click("[data-keepalive='0x1111111111111111111111111111111111111111']"
 await page.waitForFunction(() => document.getElementById("wallet-status").textContent.includes("no gas was spent"));
 const failCalls = await page.evaluate(() => window.__walletCalls);
 if (failCalls.some((c) => c.method === "eth_sendTransaction")) throw new Error("transaction sent despite estimateGas failure");
+// A wallet that does not know the chain yet (error 4902, common for
+// Nova) gets it added, then the keepalive goes on.
+await page.evaluate(({ revertHex }) => {
+  window.__walletCalls = [];
+  let switches = 0;
+  window.ethereum = {
+    request: async ({ method, params }) => {
+      window.__walletCalls.push({ method, params });
+      if (method === "eth_requestAccounts") return ["0x9999999999999999999999999999999999999999"];
+      if (method === "wallet_switchEthereumChain") { if (switches++ === 0) { const e = new Error("Unrecognized chain"); e.code = 4902; throw e; } return null; }
+      if (method === "wallet_addEthereumChain") return null;
+      if (method === "eth_call") { const err = new Error("execution reverted"); err.data = revertHex; throw err; }
+      if (method === "eth_estimateGas") return "0x186a0";
+      if (method === "eth_sendTransaction") return "0x" + "ab".repeat(32);
+      throw new Error("unexpected method " + method);
+    },
+  };
+  document.getElementById("wallet-status").textContent = "";
+}, { revertHex });
+await page.click("[data-keepalive='0x1111111111111111111111111111111111111111']");
+await page.waitForFunction(() => document.getElementById("wallet-status").textContent.includes("Keepalive transaction sent"));
+const addCalls = await page.evaluate(() => window.__walletCalls);
+const added = addCalls.find((c) => c.method === "wallet_addEthereumChain");
+if (!added || added.params[0].chainId !== "0xa4b1" || !added.params[0].rpcUrls[0].startsWith("https://")) throw new Error("unknown chain was not added to the wallet");
 await page.addScriptTag({ content: axe });
 const darkViolations = await page.evaluate(async () => (await window.axe.run()).violations.map((v) => v.id));
 if (darkViolations.length) throw new Error("axe violations in dark theme: " + darkViolations.join(", "));
