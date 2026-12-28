@@ -1,0 +1,28 @@
+{
+  "name": "stylus-guardian",
+  "private": true,
+  "description": "Expiry scanner and keepalive guardian for Arbitrum Stylus programs",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "scan": "node src/scan.mjs",
+    "test": "node --test test/*.test.mjs",
+    "lint": "eslint .",
+    "smoke": "node test/smoke.mjs",
+    "live": "node test/live.mjs",
+    "validate": "node src/validate.mjs public/data.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "axe-core": "4.14.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-html": "8.2.1",
+    "globals": "17.15.1",
+    "playwright": "1.66.1"
+  },
+  "overrides": {
+    "htmlparser2": "^12.0.0"
+  }
+}
