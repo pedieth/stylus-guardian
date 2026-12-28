@@ -71,6 +71,7 @@ jobs:
       - name: Summary
         if: always()
         run: |
+          # shellcheck disable=SC2016 # the backticks are a JavaScript template, not shell
           if [ -f public/data.json ]; then
             node -e 'const d=require("./public/data.json");console.log(`Programs ${d.programCount}, active ${d.activeCount}, needs upgrade ${d.needsUpgradeCount}, generated ${d.generatedAt}`)' >> "$GITHUB_STEP_SUMMARY"
           fi
