@@ -72,7 +72,7 @@ function reactivationSteps(p) {
 
 // One verdict per program record. chainVersion is the chain's current
 // stylusVersion from data.json; keepaliveDays its minimum age.
-export function programVerdict(p, { chainVersion = null, keepaliveDays = 31 } = {}) {
+export function programVerdict(p, { chainVersion = null, keepaliveDays = 31, expiryDays = 365 } = {}) {
   const fee = feeEth(p.dataFeeWei);
   const rpc = RPC[p.chain] || RPC["Arbitrum One"];
   const base = {
@@ -105,12 +105,20 @@ export function programVerdict(p, { chainVersion = null, keepaliveDays = 31 } = 
       reactivation: reactivationSteps(p),
     };
   }
+  if (p.status === "deactivated") {
+    return {
+      ...base, affected: true, running: false, keepaliveHelps: false,
+      headline: "Affected: deactivated",
+      reason: "Its codehash was deactivated on chain by an authorized deactivator (DeactivateCodehash, ArbOS 70 and later), so ArbWasm reports ProgramNotActivated and it no longer executes. Keepalive cannot help.",
+      reactivation: reactivationSteps(p),
+    };
+  }
   if (LIVE.includes(p.status)) {
     const urgent = p.status === "critical" ? " It expires within 30 days: call keepalive now." : p.status === "warning" ? " It expires within 90 days: plan a keepalive." : "";
     return {
       ...base, affected: false, running: true, keepaliveHelps: true,
       headline: p.status === "active" ? "Not affected: running" : "Running, expiring soon",
-      reason: `Running on the current Stylus version ${p.version}.${urgent} Keepalive extends it by another full expiry window for the data fee, and anyone can call it once the program is ${keepaliveDays} days old. If the chain moves to Stylus version ${(chainVersion ?? p.version) + 1}, it would stop like the version 2 programs did.`,
+      reason: `Running on the current Stylus version ${p.version}.${urgent} Keepalive resets its expiry to a full ${expiryDays} days from the moment it is called (calling early does not stack time), for the current data fee, and anyone can call it once the program, or its last keepalive, is ${keepaliveDays} days old. If the chain moves to Stylus version ${(chainVersion ?? p.version) + 1}, it would stop like the version 2 programs did.`,
       keepalive: keepaliveInfo(p, rpc, fee),
     };
   }
@@ -144,7 +152,11 @@ function keepaliveInfo(p, rpc, lastFeeEth) {
 // else an activation sender (every program it activated), else none.
 function contextFor(data, p) {
   const chain = (data.chains || []).find((c) => c.name === p.chain);
-  return { chainVersion: chain?.stylusVersion ?? data.stylusVersion ?? null, keepaliveDays: chain?.keepaliveDays ?? data.keepaliveDays ?? 31 };
+  return {
+    chainVersion: chain?.stylusVersion ?? data.stylusVersion ?? null,
+    keepaliveDays: chain?.keepaliveDays ?? data.keepaliveDays ?? 31,
+    expiryDays: chain?.expiryDays ?? data.expiryDays ?? 365,
+  };
 }
 
 export function lookup(data, input) {
