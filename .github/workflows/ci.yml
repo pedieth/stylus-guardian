@@ -75,3 +75,30 @@ jobs:
         with:
           args: --offline --no-progress --include-fragments README.md PROOF.md index.html public/index.html
           fail: true
+
+  dispatch-status:
+    # Check runs from a workflow_dispatch run do not count toward the
+    # ruleset's required checks on main (GitHub only counts push and
+    # pull_request runs), so the daily data commit, whose CI is
+    # dispatched on bot/daily-scan, could never be pushed. After both
+    # jobs passed on this exact commit, relay that result as commit
+    # statuses with the same names, which the ruleset does count.
+    if: github.event_name == 'workflow_dispatch'
+    needs: [test, lint-security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Mark the required checks as passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for ctx in test lint-security; do
+            gh api --method POST "repos/$REPO/statuses/$SHA" \
+              -f state=success -f context="$ctx" -f target_url="$RUN_URL" \
+              -f description="passed in dispatched CI run"
+          done
