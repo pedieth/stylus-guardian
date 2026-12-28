@@ -56,6 +56,7 @@ export function validatePayload(d, previous = null, { nowMs = Date.now() } = {})
     if (p.timeLeftSeconds !== null && !isInt(p.timeLeftSeconds)) problems.push("timeLeftSeconds");
     if (p.expiresAt !== null && !Number.isFinite(Date.parse(p.expiresAt))) problems.push("expiresAt");
     if (["active", "warning", "critical"].includes(p.status) && !p.expiresAt) problems.push("live without expiry");
+    if (p.keepaliveFeeWei !== undefined && p.keepaliveFeeWei !== null && !/^\d+$/.test(String(p.keepaliveFeeWei))) problems.push("keepaliveFeeWei");
     const key = `${p.chain}:${p.program}`;
     if (seen.has(key)) problems.push("duplicate");
     seen.add(key);
