@@ -112,6 +112,6 @@ test("committed data: every program has a verdict and an API file", () => {
   for (const address of files.keys()) assert.ok(onDisk.has(address + ".json"), `missing api file for ${address}`);
   assert.equal(onDisk.size, files.size, "stale api files on disk");
   for (const f of files.values()) for (const v of f.results) {
-    assert.ok(["Affected: off now", "Affected: expired", "Not affected: running", "Running, expiring soon", "Unknown in the last scan"].includes(v.headline));
+    assert.ok(["Affected: off now", "Affected: expired", "Affected: deactivated", "Not affected: running", "Running, expiring soon", "Unknown in the last scan"].includes(v.headline));
   }
 });

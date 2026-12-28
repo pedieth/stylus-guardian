@@ -9,7 +9,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { summarize } from "./scan.mjs";
 
-export const STATUSES = ["active", "warning", "critical", "expired", "needs upgrade", "unknown"];
+export const STATUSES = ["active", "warning", "critical", "expired", "needs upgrade", "deactivated", "unknown"];
 export const CHAIN_NAMES = ["Arbitrum One", "Arbitrum Nova"];
 const ADDRESS = /^0x[0-9a-f]{40}$/;
 const HASH = /^0x[0-9a-f]{64}$/;

@@ -52,6 +52,18 @@ export function revertName(error) {
   return m ? m[1] : null;
 }
 
+// Status for a program whose programTimeLeft reverted. Nitro checks
+// the version before expiry (getActiveProgram), so an expired old
+// version program reports ProgramNeedsUpgrade. ProgramNotActivated for
+// an address we saw activated means its codehash was deactivated
+// (DeactivateCodehash, ArbOS 70 and later). Anything else is unknown.
+export function statusFromRevert(name) {
+  if (name === "ProgramNeedsUpgrade") return "needs upgrade";
+  if (name === "ProgramExpired") return "expired";
+  if (name === "ProgramNotActivated") return "deactivated";
+  return null;
+}
+
 // Exact keepalive fee from a zero value codehashKeepalive simulation,
 // which reverts with ProgramInsufficientValue(have, want).
 export function insufficientValueWant(error) {
@@ -114,6 +126,7 @@ export function decodeActivatedLog(log) {
 export function summarize(programs, extensionCount = 0) {
   const unique = (list) => new Set(list.map((p) => (p.codeHash || "").toLowerCase())).size;
   const needsUpgrade = programs.filter((p) => p.status === "needs upgrade");
+  const deactivated = programs.filter((p) => p.status === "deactivated");
   const active = programs.filter((p) => ["active", "warning", "critical"].includes(p.status));
   const earliestActiveExpiry = active
     .filter((p) => p.expiresAt)
@@ -126,6 +139,7 @@ export function summarize(programs, extensionCount = 0) {
     activeUniqueCodehashCount: unique(active),
     needsUpgradeCount: needsUpgrade.length,
     needsUpgradeUniqueCodehashCount: unique(needsUpgrade),
+    deactivatedCount: deactivated.length,
     extensionCount,
     earliestActiveExpiry,
   };
@@ -133,7 +147,7 @@ export function summarize(programs, extensionCount = 0) {
 
 const LIVE_STATUSES = ["active", "warning", "critical"];
 
-export function statusFor(timeLeftSeconds, nowSeconds) {
+export function statusFor(timeLeftSeconds, _nowSeconds) {
   if (timeLeftSeconds === null) return "unknown";
   if (timeLeftSeconds <= 0) return "expired";
   const days = timeLeftSeconds / 86400;
@@ -320,7 +334,7 @@ export async function getLogsSplit(query, lo, hi, floor = 1000) {
     if (!Array.isArray(logs)) throw new Error("getLogs returned no list");
     return logs;
   } catch (e) {
-    if (hi - lo + 1 <= floor) throw new Error(`getLogs failed for blocks ${lo}-${hi}: ${e.message}`);
+    if (hi - lo + 1 <= floor) throw new Error(`getLogs failed for blocks ${lo}-${hi}: ${e.message}`, { cause: e });
     const mid = lo + Math.floor((hi - lo) / 2);
     return [...await getLogsSplit(query, lo, mid, floor), ...await getLogsSplit(query, mid + 1, hi, floor)];
   }
@@ -388,7 +402,7 @@ export async function enrich(chain, activations) {
       version: v.version ?? a.version, timeLeftSeconds: timeLeft,
       balanceEth: v.balanceEth ?? 0, events30d: 0, txs30d: 0, verifiedName: null,
       expiresAt: timeLeft === null ? null : new Date((now + timeLeft) * 1000).toISOString(),
-      status: v.revert === "ProgramNeedsUpgrade" ? "needs upgrade" : v.revert === "ProgramExpired" ? "expired" : statusFor(timeLeft, now),
+      status: statusFromRevert(v.revert) ?? statusFor(timeLeft, now),
     };
   });
   programs.sort((x, y) => (x.timeLeftSeconds ?? 1e18) - (y.timeLeftSeconds ?? 1e18));
@@ -452,7 +466,7 @@ export async function usage30d(chain, programs, latest, rpcFn) {
         fromBlock: "0x" + lo.toString(16), toBlock: "0x" + hi.toString(16),
       }]);
     } catch (e) {
-      if (hi - lo + 1 <= 1000) throw new Error(`usage30d failed for blocks ${lo}-${hi}: ${e.message}`);
+      if (hi - lo + 1 <= 1000) throw new Error(`usage30d failed for blocks ${lo}-${hi}: ${e.message}`, { cause: e });
       const mid = lo + Math.floor((hi - lo) / 2);
       console.log(`usage30d split ${lo}-${hi} after: ${e.message}`);
       return [...await fetchRange(lo, mid), ...await fetchRange(mid + 1, hi)];

@@ -146,6 +146,11 @@ await page.waitForFunction(() => document.getElementById("check-result").innerTe
 checkText = await page.locator("#check-result").innerText();
 if (!checkText.includes(expectedDays + " days left")) throw new Error("checker days left not live: " + checkText);
 if (!checkText.includes("codehashKeepalive(bytes32)")) throw new Error("checker keepalive command missing");
+// Regression: the table's cast keepalive command once sent exactly the
+// last activation fee, which reverts when the current fee is higher.
+// It must send the fee plus about 20 percent, rounded up.
+const keepaliveCasts = await page.locator("code.cast").allTextContents();
+if (!keepaliveCasts.some((t) => t.includes("codehashKeepalive(bytes32)") && t.includes("--value 110000000000000 "))) throw new Error("cast keepalive value has no buffer: " + keepaliveCasts.filter((t) => t.includes("Keepalive")).join(" | "));
 await page.evaluate(() => { location.hash = "#0x3333333333333333333333333333333333333333"; });
 await page.waitForFunction(() => document.getElementById("check-result").innerText.includes("Arbitrum Nova"));
 if (!(await page.locator('#check-result a[href^="https://nova.arbiscan.io/address/0x3333"]').count())) throw new Error("checker Nova explorer link wrong");
