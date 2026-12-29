@@ -2,7 +2,7 @@
   "name": "stylus-guardian",
   "private": true,
   "description": "Expiry scanner and keepalive guardian for Arbitrum Stylus programs",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },
